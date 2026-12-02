@@ -35,7 +35,24 @@ void SendHTML_Header() {
   server.sendHeader("Expires", "-1");
   server.setContentLength(CONTENT_LENGTH_UNKNOWN);
   server.send(200, "text/html", "");  //Empty content inhibits Content-length header so we have to close the socket ourselves.
-  server.sendContent_P(html_header);
+  // "@V@" in the header is replaced by the firmware version, so a new firmware
+  // makes the browser fetch app.css / app.js / icons again (cache busting).
+  static char ver[16];
+  if (!ver[0]) {
+    int n = 0;
+    for (const char* c = SW_version; *c && n < 14; c++)
+      if (isalnum((unsigned char)*c) || *c == '.' || *c == '-') ver[n++] = *c;
+    if (!n) ver[n++] = '0';
+    ver[n] = 0;
+  }
+  const char* p = html_header;
+  const char* q;
+  while ((q = strstr(p, "@V@")) != NULL) {
+    server.sendContent_P(p, q - p);
+    server.sendContent(ver);
+    p = q + 3;
+  }
+  server.sendContent_P(p);
   webpage = "";
 }
 void append_page_header() {
