@@ -24,7 +24,7 @@ h1,h2,h3{margin:.6em 0 .4em;line-height:1.25}h3{font-size:1.1rem}
 #wx b{font-size:.98rem}#wx small{opacity:.75}
 body{padding-bottom:96px}
 @media(max-width:420px){.chips{justify-content:space-between}}
-@media(max-width:560px){.chips{width:100%}.gear{margin:0 0 0 auto}.gear img{height:28px}}
+@media(max-width:560px){.chips{width:100%}.gear{margin:0 0 0 auto}.gear img{height:28px}.brand{flex:1 1 120px}.brand>span:last-child{min-width:0}.brand b,.brand small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#theme,#wxbtn{width:36px;height:36px}#theme svg,#wxbtn svg{width:18px;height:18px}.gear{gap:4px}}
 nav{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 nav .container{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:6px;padding-bottom:6px}
 nav a{flex:none;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:999px;font-size:.92rem}
@@ -55,12 +55,12 @@ form.card,.fw{max-width:420px;margin:30px auto;text-align:center}
 .files td:nth-child(2),.files td:nth-child(3){color:var(--muted);font-size:.82rem;grid-row:2}.files td:nth-child(3){text-align:right}}
 .fhead{display:flex;align-items:center;gap:10px;margin:6px 0 4px}.fhead h3{margin:0}
 .fhead .nerd{border-color:var(--line);margin:0}.fhead .nerd svg{fill:var(--muted)}.fhead .nerd.on{background:var(--acc);border-color:var(--acc)}.fhead .nerd.on svg{fill:#fff}
-.selall{color:var(--muted);font-size:.9rem;cursor:pointer}
+.selall{color:var(--muted);font-size:.9rem;cursor:pointer;display:flex;align-items:center;gap:3px;white-space:nowrap;flex:none}
 label.f{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500}label.f input{width:18px;height:18px;flex:none;accent-color:var(--acc)}
 .badge{font-size:.72rem;background:var(--acc2);color:#fff;border-radius:6px;padding:0 6px;margin-left:4px}
-#actbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(6,minmax(0,104px));justify-content:center;gap:6px;padding:6px 10px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px #0000001f}
+#actbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(4,minmax(0,104px));justify-content:center;gap:6px;padding:6px 10px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px #0000001f}
 #actbar button{margin:0;width:100%;padding:4px 4px;font-size:.78rem}#actbar button:disabled{opacity:.4;cursor:default;filter:none}
-#selcount{color:var(--muted);font-size:.88rem}#selcount+.selall{margin-left:10px}
+#selcount{color:var(--muted);font-size:.88rem;white-space:nowrap}#selcount+.selall{margin-left:10px}
 dialog#post{border:0;border-radius:14px;padding:16px;width:min(92vw,360px);background:var(--card);color:var(--ink);box-shadow:0 10px 40px #0005;margin:auto}dialog#post::backdrop{background:#0007}
 dialog#post button{display:block;width:100%;margin:8px 0 0}dialog#post small{display:block;color:var(--muted);margin-top:2px}
 .badge{white-space:nowrap}
@@ -85,6 +85,7 @@ dialog#info h4{margin-bottom:6px}dialog#info p{margin-bottom:12px}
 .pbar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin-top:4px}.pbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
 .pbar.all i{background:var(--acc2)}.pbar i.run{animation:pr 1s linear infinite;background:linear-gradient(90deg,var(--bg),var(--acc),var(--bg));background-size:50% 100%}
 @keyframes pr{from{background-position:-50% 0}to{background-position:150% 0}}
-@media(max-width:520px){#actbar{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:6px 4px}#actbar button{font-size:.7rem;padding:4px 0;letter-spacing:-.1px}}
+@media(max-width:520px){#actbar{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:6px 4px}#actbar button{font-size:.7rem;padding:4px 0;letter-spacing:-.1px}}
 .fhead{flex-wrap:nowrap}#sortsel{min-width:0;max-width:40vw}
 #theme,#wxbtn{background:none;border:1px solid var(--line);border-radius:999px;width:32px;height:32px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:inherit;flex:none}#theme svg,#wxbtn svg{width:18px;height:18px;fill:currentColor}#wxbtn.on{color:var(--ac,#2a6fb0);border-color:currentColor}body.wxon main{padding-bottom:64px}
+#esplogger.filelist th{white-space:nowrap}
