@@ -482,16 +482,28 @@ void ReportCouldNotCreateFile(String target) {
   SendHTML_Content();
   SendHTML_Stop();
 }
-//Upload a file to the SD
+//Upload files to the SD
 void File_Upload() {
   lastHttpMs = millis();  //a person on this page is here, for the soft AP grace
   append_page_header();
-  webpage += F("<FORM class='card fw' action='/fupload' method='post' enctype='multipart/form-data'>");
-  webpage += F("<h3>Add a file to the logger</h3>");
-  webpage += F("<input type='file' name='fupload' id='fupload' value=''> ");
-  webpage += F("<button class='button' type='submit'>Upload File</button>");
-  webpage += F("</FORM>");
-  webpage += F("<a href='/'>[Back]</a><br><br>");
+  // Several files at once: the page sends them one by one (one POST per file),
+  // with progress; the logger needs no extra memory for that.
+  webpage += F("<form class='card fw' id='upf' action='/fupload' method='post' enctype='multipart/form-data'>"
+               "<h3>Add files to the logger</h3>"
+               "<input type='file' name='fupload' id='fupload' multiple style='display:none' "
+               "onchange=\"document.getElementById('file-input').textContent=this.files.length?(this.files.length>1?this.files.length+' files':this.files[0].name):'Choose files...'\">"
+               "<label id='file-input' for='fupload'>Choose files...</label>"
+               "<button class='button' type='submit'>Upload</button><div id='upl' style='text-align:left;margin-top:10px'></div></form>"
+               "<script>document.getElementById('upf').onsubmit=function(e){e.preventDefault();var f=document.getElementById('fupload').files,l=document.getElementById('upl'),i=0,ok=0,ow=0;"
+               "if(!f.length)return alert('Choose one or more files first');l.innerHTML='';busy=true;"
+               "(function next(){if(i>=f.length){busy=false;prog(ok+' of '+f.length+' files uploaded'+(ow?', '+ow+' overwritten':''),100,100);l.insertAdjacentHTML('beforeend','<p>'+ok+' of '+f.length+' uploaded'+(ow?', '+ow+' replaced an existing file':'')+'</p>');setTimeout(function(){prog(null)},2500);"
+               "l.insertAdjacentHTML('beforeend','<p style=\"margin-top:8px\"><a class=\"button\" href=\"/\">Files</a></p>');return}"
+               "var x=f[i],k=i++,r=document.createElement('div'),d=new FormData(),q=new XMLHttpRequest(),lab=(f.length>1?(k+1)+'/'+f.length+' ':'')+x.name;"
+               "r.textContent=x.name;l.appendChild(r);d.append('fupload',x,x.name);prog(lab+' ...',0,k/f.length*100);"
+               "q.upload.onprogress=function(v){if(v.lengthComputable){var p=v.loaded/v.total;prog(lab+' '+Math.round(p*100)+'%',p*100,(k+p)/f.length*100);if(p>=1)prog(lab+' writing to card ...',-1,(k+1)/f.length*100)}};"
+               "q.onload=function(){var g=q.status==200&&q.responseText.indexOf('File uploaded')>=0,w=g&&q.responseText.indexOf('was overwritten')>=0;if(g)ok++;if(w)ow++;r.textContent=x.name+(g?' \\u2713 '+Math.round(x.size/1024)+' KB'+(w?' (overwritten)':''):' \\u2717 failed');next()};"
+               "q.onerror=function(){r.textContent=x.name+' \\u2717 no connection';next()};q.open('POST','/fupload');q.send(d)})()}</script>");
+  SendHTML_Content();
   append_page_footer();
   SendHTML_Content();
   SendHTML_Stop();
@@ -499,20 +511,28 @@ void File_Upload() {
 
 //Handles the file upload a file to the SD
 File UploadFile;
+bool uploadOk = false;
+bool uploadOverwritten = false;  //the file existed and was replaced
+String uploadName;
+size_t uploadSize = 0;
 //Upload a new file to the Filing system
 void handleFileUpload() {
   HTTPUpload& uploadfile = server.upload();
   lastHttpMs = millis();  //a person on this page is here, for the soft AP grace
   if (uploadfile.status == UPLOAD_FILE_START) {
+    uploadOk = false;
     String filename = uploadfile.filename;
     if (!filename.startsWith("/")) filename = "/" + filename;
     Serial.print("Upload File Name: ");
     Serial.println(filename);
+    uploadOverwritten = false;
     if (sdOK) {
+      uploadOverwritten = SD_MMC.exists(filename);
       SD_MMC.remove(filename);                         //Remove a previous version, otherwise data is appended the file again
       UploadFile = SD_MMC.open(filename, FILE_WRITE);  //Open the file for writing in SD (create it, if doesn't exist)
     }
     if (LITTLEFS_OK) {
+      uploadOverwritten = LITTLEFS.exists(filename);
       LITTLEFS.remove(filename);                         //Remove a previous version, otherwise data is appended the file again
       UploadFile = LITTLEFS.open(filename, FILE_WRITE);  //Open the file for writing in SD (create it, if doesn't exist)
     }
@@ -520,26 +540,34 @@ void handleFileUpload() {
   } else if (uploadfile.status == UPLOAD_FILE_WRITE) {
     if (UploadFile) UploadFile.write(uploadfile.buf, uploadfile.currentSize);  // Write the received bytes to the file
   } else if (uploadfile.status == UPLOAD_FILE_END) {
-    if (UploadFile)  //If the file was successfully created
-    {
+    uploadOk = (bool)UploadFile;
+    uploadName = uploadfile.filename;
+    uploadSize = uploadfile.totalSize;
+    if (UploadFile) {
       UploadFile.close();  //Close the file again
       Serial.print("Upload Size: ");
       Serial.println(uploadfile.totalSize);
-      append_page_header();
-      webpage += F("<div style='overflow-x:auto;'><table id='esplogger'>");
-      webpage += F("<tr><th>File was successfully uploaded</th></tr>");
-      webpage += F("<tr><th>Uploaded File Name: ");
-      webpage += uploadfile.filename + "</th></tr>";
-      webpage += F("<tr><th>File Size: ");
-      webpage += file_size(uploadfile.totalSize/1024) + "</th></tr></table></div>";
-      webpage += F("<a href='/'>[Back]</a><br><br>");
-      append_page_footer();
-      SendHTML_Content();
-      SendHTML_Stop();
-    } else {
-      ReportCouldNotCreateFile("upload");
     }
   }
+}
+
+// Answer to the upload POST (sent once, after the whole file is received).
+void fileUploadDone() {
+  lastHttpMs = millis();
+  if (!uploadOk) {
+    ReportCouldNotCreateFile("upload");
+    return;
+  }
+  SendHTML_Header();
+  webpage += F("<div class='card fw'><h3>File uploaded</h3><div class='kv' style='text-align:left'>");
+  webpage += "<span>Name</span><span>" + uploadName + "</span>";
+  webpage += "<span>Size</span><span>" + (uploadSize < 1024 ? String(uploadSize) + " bytes" : file_size(uploadSize / 1024)) + "</span>";
+  if (uploadOverwritten) webpage += F("<span>Note</span><span>An existing file with this name was overwritten</span>");
+  webpage += F("</div>");
+  webpage += F("<p style='margin-top:12px'><a class='button' href='/upload'>Upload another</a> <a class='button' href='/'>Files</a></p></div>");
+  append_page_footer();
+  SendHTML_Content();
+  SendHTML_Stop();
 }
 
 //Config Part - allow to change the config on txt by webinterface
@@ -974,10 +1002,7 @@ void OTA_setup(void) {
     server.sendHeader("Allow", "POST");
     server.send(405, "text/plain", "Use POST to turn the logger off");
   });
-  server.on("/fupload", HTTP_POST, []() {
-      server.send(200);
-    },
-    handleFileUpload);
+  server.on("/fupload", HTTP_POST, fileUploadDone, handleFileUpload);
   server.on("/config", Config_TXT);
   server.on("/configupload", HTTP_POST, handleConfigUpload);  //POST only, a GET must never overwrite config.txt
   /*handling uploading firmware file */
