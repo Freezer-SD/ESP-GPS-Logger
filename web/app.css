@@ -88,4 +88,13 @@ dialog#info h4{margin-bottom:6px}dialog#info p{margin-bottom:12px}
 @media(max-width:520px){#actbar{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:6px 4px}#actbar button{font-size:.7rem;padding:4px 0;letter-spacing:-.1px}}
 .fhead{flex-wrap:nowrap}#sortsel{min-width:0;max-width:40vw}
 #theme,#wxbtn{background:none;border:1px solid var(--line);border-radius:999px;width:32px;height:32px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:inherit;flex:none}#theme svg,#wxbtn svg{width:18px;height:18px;fill:currentColor}#wxbtn.on{color:var(--ac,#2a6fb0);border-color:currentColor}body.wxon main{padding-bottom:64px}
-#esplogger.filelist th{white-space:nowrap}
+#esplogger.filelist th{white-space:nowrap}.cup{display:inline-flex;width:16px;height:16px;flex:none;vertical-align:-3px;margin-left:3px}.cup svg{width:16px;height:16px}
+.cup.c1 svg{fill:#d4a017}.cup.c2 svg{fill:#9aa3ad}.cup.c3 svg{fill:#b87333}
+.rbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 10px}.rbar select{width:auto;margin:0}.rbar .sub{color:var(--muted);font-size:.85rem}.rarch{display:flex;gap:6px;align-items:center;font-size:.9rem}
+.rwrap{overflow:auto;background:var(--card);border-radius:12px;border:1px solid var(--line)}
+.rtab{border-collapse:separate;border-spacing:0;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+.rtab th,.rtab td{padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+.rtab th{position:sticky;top:0;background:var(--card);cursor:pointer;font-weight:600;color:var(--muted);z-index:2}.rtab th.on{color:var(--acc)}.rtab td.on{font-weight:700}
+.rtab th:first-child,.rtab td:first-child{position:sticky;left:0;background:var(--card);text-align:left;z-index:1}.rtab th:first-child{z-index:3}
+.rtab td.rv,.rtab th.rv{text-align:left}.rtab td.rv{color:var(--muted)}.rtab tbody tr{cursor:pointer}.rtab tbody tr:hover td{background:var(--bg)}
+@media(max-width:520px){.rtab{font-size:.8rem}.rtab th,.rtab td{padding:6px 5px}}

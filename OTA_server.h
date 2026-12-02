@@ -282,6 +282,57 @@ void fileOp() {
 }
 
 
+// GET /files.json : the session .txt files (up to 64 KB) in / and /Archive, for the Results page.
+// [{"p":"/x.txt","s":2731,"t":"2026-11-25  09:15:00"}, ...]   (no SD: the internal flash)
+void filesJson() {
+  lastHttpMs = millis();
+  if (!sdOK && !LITTLEFS_OK) {
+    server.send(200, "application/json", "[]");
+    return;
+  }
+  server.setContentLength(CONTENT_LENGTH_UNKNOWN);
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, "application/json", "");
+  const bool lock = fileSystemMutex && xSemaphoreTake(fileSystemMutex, pdMS_TO_TICKS(3000)) == pdTRUE;
+  String out = "[";
+  bool first = true;
+  const char* dirs[] = {"/", "/Archive"};
+  for (const char* dir : dirs) {
+    File root = logFs().open(dir);
+    if (!root || !root.isDirectory()) continue;
+    File f = root.openNextFile();
+    while (f) {
+      String path = String(f.name());
+      if (!path.startsWith("/")) path = String(dir) + (strcmp(dir, "/") ? "/" : "") + path;
+      String low = baseName(path);
+      low.toLowerCase();
+      if (!f.isDirectory() && low.endsWith(".txt") && !low.startsWith(".") && !isProtectedFile(path) &&
+          f.size() <= 64 * 1024) {  //a session .txt is a few KB; skips e.g. the 1 MB test.txt
+        const time_t t = f.getLastWrite();
+        out += String(first ? "" : ",") + "{\"p\":\"" + path + "\",\"s\":" + String((unsigned)f.size()) +
+               ",\"t\":\"" + (t > EPOCH_2022 ? Print_time(t) : String("")) + "\"}";
+        first = false;
+        if (out.length() > 1000) { server.sendContent(out); out = ""; }
+      }
+      f = root.openNextFile();
+    }
+    root.close();
+  }
+  if (lock) xSemaphoreGive(fileSystemMutex);
+  server.sendContent(out + "]");
+  server.sendContent("");
+}
+
+// GET /results : ranking of all sessions; the page script (app.js) reads the .txt files.
+void resultsPage() {
+  lastHttpMs = millis();  //a person on this page is here, for the soft AP grace
+  SendHTML_Header();
+  webpage += F("<div class='fhead'><h3>Results</h3></div><div id='res'><p class='sub'>Reading sessions...</p></div>");
+  append_page_footer();
+  SendHTML_Content();
+  SendHTML_Stop();
+}
+
 //Delete a file from the SD, it is called in void SD_dir()
 void SD_file_delete(String filename) {
   if (sdOK | LITTLEFS_OK) {
@@ -993,6 +1044,8 @@ void OTA_setup(void) {
   server.on("/archive_file", SD_archive_file);
   server.on("/dl", HTTP_GET, fileDownload);
   server.on("/fileop", HTTP_POST, fileOp);
+  server.on("/files.json", HTTP_GET, filesJson);
+  server.on("/results", HTTP_GET, resultsPage);
   server.on("/upload", File_Upload);
   server.on("/gpstc",GPSTC_Upload);
   server.on("/sleep", HTTP_POST, Web_sleep);
