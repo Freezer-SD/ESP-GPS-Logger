@@ -257,7 +257,7 @@ void fileOp() {
     String path = nl < 0 ? list : list.substring(0, nl);
     list = nl < 0 ? "" : list.substring(nl + 1);
     path.trim();
-    if (!path.length() || !logFs().exists(path) || isProtectedFile(path)) {
+    if (!path.length() || !logFs().exists(path) || (act != "delete" && isProtectedFile(path))) {  //config files can be deleted (the Configuration page or an upload restores them), not renamed or archived
       skipped++;
       continue;
     }
