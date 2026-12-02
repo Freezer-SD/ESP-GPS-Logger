@@ -77,6 +77,7 @@ extern RTC_DATA_ATTR int T5_version;
 
 void setup() {
   Serial.begin(115200);
+  initGpsBuffers();   // GPS buffers in IRAM: keeps normal RAM free
   crash_rollback_check();  //3 crashes in a row : back to the other firmware slot
   Serial.print("Actual CPU freq @ boot"); Serial.println (getCpuFrequencyMhz());
   initAdcCal() ;  //read adc calibration efuse reg
