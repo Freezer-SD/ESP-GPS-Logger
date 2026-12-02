@@ -34,9 +34,11 @@ const char html_header[] PROGMEM = R"=====(
 <div id="wx" class="hide"><span id="wx-sky"></span><b id="wx-temp"></b><svg class="arrow" id="wx-arrow" viewBox="0 0 24 24"><path d="M12 2l6 18-6-4-6 4z"/></svg><b id="wx-wind"></b><small id="wx-more"></small></div>
 </div></header>
 <nav><div class="container">
-<a href="/">Files</a><a href="/archive_file">Archive Files</a><a href="/archive_list">Archive List</a><a href="/upload">Upload</a><a href="/config">Configuration</a><a href="/firmware">Firmware</a><a href="/gpstc">GPSTC</a><a href="https://github.com/RP6conrad/ESP-GPS-Logger" target="_blank">GitHub &#8599;</a>
+<a href="/">Files</a><a href="/upload">Upload</a><a href="/config">Configuration</a><a href="/firmware">Firmware</a><a href="/gpstc">GPSTC</a><a href="https://github.com/RP6conrad/ESP-GPS-Logger" target="_blank">GitHub &#8599;</a>
 </div></nav>
 <main class="container">
+<div id="prog" class="hide"><div id="prog-t"></div><div class="pbar"><i id="prog-b"></i></div><div class="pbar all"><i id="prog-a"></i></div></div>
+<dialog id="fdlg"><h4>Show file types</h4><div class="fl"></div><div style="display:flex;gap:8px;margin-top:12px"><button data-f="ok">Show selected</button><button data-f="all" class="button_del">All types</button></div></dialog>
 
 )=====";
 const char app_css[] PROGMEM = R"=====(:root{color-scheme:light dark;--bg:#eef2f6;--card:#fff;--ink:#16212d;--muted:#66717e;--line:#dde3ea;--acc:#0a7cc2;--acc2:#0fa3a3;--bad:#c94848;--top:#fff;--top-ink:#16212d;--chip:#eef2f6;--wind:#0fa3a3;--r:14px}
@@ -65,7 +67,7 @@ h1,h2,h3{margin:.6em 0 .4em;line-height:1.25}h3{font-size:1.1rem}
 #wx b{font-size:.98rem}#wx small{opacity:.75}
 body{padding-bottom:96px}
 @media(max-width:420px){.chips{justify-content:space-between}}
-@media(max-width:560px){.chips{width:100%}.gear{margin:0 0 0 auto}.gear img{height:28px}}
+@media(max-width:560px){.chips{width:100%}.gear{margin:0 0 0 auto}.gear img{height:28px}.brand{flex:1 1 120px}.brand>span:last-child{min-width:0}.brand b,.brand small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#theme,#wxbtn{width:36px;height:36px}#theme svg,#wxbtn svg{width:18px;height:18px}.gear{gap:4px}}
 nav{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 nav .container{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:6px;padding-bottom:6px}
 nav a{flex:none;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:999px;font-size:.92rem}
@@ -96,12 +98,12 @@ form.card,.fw{max-width:420px;margin:30px auto;text-align:center}
 .files td:nth-child(2),.files td:nth-child(3){color:var(--muted);font-size:.82rem;grid-row:2}.files td:nth-child(3){text-align:right}}
 .fhead{display:flex;align-items:center;gap:10px;margin:6px 0 4px}.fhead h3{margin:0}
 .fhead .nerd{border-color:var(--line);margin:0}.fhead .nerd svg{fill:var(--muted)}.fhead .nerd.on{background:var(--acc);border-color:var(--acc)}.fhead .nerd.on svg{fill:#fff}
-.selall{color:var(--muted);font-size:.9rem;cursor:pointer}
+.selall{color:var(--muted);font-size:.9rem;cursor:pointer;display:flex;align-items:center;gap:3px;white-space:nowrap;flex:none}
 label.f{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500}label.f input{width:18px;height:18px;flex:none;accent-color:var(--acc)}
 .badge{font-size:.72rem;background:var(--acc2);color:#fff;border-radius:6px;padding:0 6px;margin-left:4px}
-#actbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(6,minmax(0,104px));justify-content:center;gap:6px;padding:6px 10px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px #0000001f}
+#actbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(4,minmax(0,104px));justify-content:center;gap:6px;padding:6px 10px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px #0000001f}
 #actbar button{margin:0;width:100%;padding:4px 4px;font-size:.78rem}#actbar button:disabled{opacity:.4;cursor:default;filter:none}
-#selcount{color:var(--muted);font-size:.88rem}#selcount+.selall{margin-left:10px}
+#selcount{color:var(--muted);font-size:.88rem;white-space:nowrap}#selcount+.selall{margin-left:10px}
 dialog#post{border:0;border-radius:14px;padding:16px;width:min(92vw,360px);background:var(--card);color:var(--ink);box-shadow:0 10px 40px #0005;margin:auto}dialog#post::backdrop{background:#0007}
 dialog#post button{display:block;width:100%;margin:8px 0 0}dialog#post small{display:block;color:var(--muted);margin-top:2px}
 .badge{white-space:nowrap}
@@ -126,9 +128,10 @@ dialog#info h4{margin-bottom:6px}dialog#info p{margin-bottom:12px}
 .pbar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin-top:4px}.pbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
 .pbar.all i{background:var(--acc2)}.pbar i.run{animation:pr 1s linear infinite;background:linear-gradient(90deg,var(--bg),var(--acc),var(--bg));background-size:50% 100%}
 @keyframes pr{from{background-position:-50% 0}to{background-position:150% 0}}
-@media(max-width:520px){#actbar{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:6px 4px}#actbar button{font-size:.7rem;padding:4px 0;letter-spacing:-.1px}}
+@media(max-width:520px){#actbar{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:6px 4px}#actbar button{font-size:.7rem;padding:4px 0;letter-spacing:-.1px}}
 .fhead{flex-wrap:nowrap}#sortsel{min-width:0;max-width:40vw}
-#theme,#wxbtn{background:none;border:1px solid var(--line);border-radius:999px;width:32px;height:32px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:inherit;flex:none}#theme svg,#wxbtn svg{width:18px;height:18px;fill:currentColor}#wxbtn.on{color:var(--ac,#2a6fb0);border-color:currentColor}body.wxon main{padding-bottom:64px})=====";
+#theme,#wxbtn{background:none;border:1px solid var(--line);border-radius:999px;width:32px;height:32px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:inherit;flex:none}#theme svg,#wxbtn svg{width:18px;height:18px;fill:currentColor}#wxbtn.on{color:var(--ac,#2a6fb0);border-color:currentColor}body.wxon main{padding-bottom:64px}
+#esplogger.filelist th{white-space:nowrap})=====";
 const char app_js[] PROGMEM = R"=====(var $=function(i){return document.getElementById(i)},P=location.pathname;
 // Day/night: automatic (follows the device), light or dark; remembered.
 var TI={auto:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2v14a7 7 0 0 1 0-14z',light:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 2.8l2.1 2.1-1.4 1.4-2.1-2.1zm13.4 13.4 2.1 2.1-1.4 1.4-2.1-2.1zM2.8 19.8l2.1-2.1 1.4 1.4-2.1 2.1zM16.2 6.3l2.1-2.1 1.4 1.4-2.1 2.1z',dark:'M14 2a10 10 0 1 0 8 15.9A8 8 0 0 1 14 2z'};
@@ -148,7 +151,7 @@ var h=s.storeH+' h',f=mb(s.freeKB);chip('c-sd',M.sd=='mb'?f:h,0,(M.sd=='mb'?h+' 
 function showBat(){var s=S;if(!s)return;var p=s.batPct+' %',v=s.bat.toFixed(2)+' V';chip('c-bat',M.bat=='v'?v:p,0,(M.bat=='v'?p:v)+' \u00b7 click to switch')}
 function flip(k,a,b,f){M[k]=M[k]==a?b:a;try{localStorage.setItem('m-'+k,M[k])}catch(e){}f()}
 window.addEventListener('DOMContentLoaded',function(){$('c-sd').onclick=function(){flip('sd','h','mb',showSd)};$('c-bat').onclick=function(){flip('bat','pct','v',showBat)}});
-function status(){fetch('/status.json').then(function(r){return r.json()}).then(function(s){S=s;
+function status(){if(busy)return;fetch('/status.json').then(function(r){return r.json()}).then(function(s){S=s;
 $('dev').textContent=s.name||'ESP-GPS-Logger';$('fw').textContent=s.fw+' \u00b7 '+s.display+' \u00b7 '+s.unit;
 chip('c-time',s.time||'--:--',0,s.date);
 var g=$('c-sig');if(s.wifi){g.querySelector('use').setAttribute('href','#i-wifi');chip('c-sig',s.wifi.ap?'AP':s.wifi.rssi+' dBm',0,s.wifi.ssid+' \u00b7 '+s.wifi.ip)}
@@ -166,12 +169,12 @@ $('wx-sky').textContent=SKY[c.weather_code]||'';$('wx-sky').title=c.cloud_cover+
 $('wx-temp').textContent=Math.round(c.temperature_2m)+'\u00b0C';
 $('wx-wind').textContent=Math.round(c.wind_speed_10m)+' kn';
 $('wx-more').textContent='gusts '+Math.round(c.wind_gusts_10m)+' \u00b7 '+bft(c.wind_speed_10m)+' Bft \u00b7 '+['N','NE','E','SE','S','SW','W','NW'][Math.round(c.wind_direction_10m/45)%8]+' \u00b7 '+c.cloud_cover+'% \u2601'+(place?' \u00b7 '+place:'');
-$('wx-arrow').style.transform='rotate('+(c.wind_direction_10m+180)+'deg)';$('wx').classList.remove('hide');document.body.classList.add('wxon')}).catch(function(){})}
+$('wx-arrow').style.transform='rotate('+(c.wind_direction_10m+180)+'deg)';$('wx').classList.remove('hide');document.body.classList.add('wxon');fmPos()}).catch(function(){})}
 // Weather bar: off by default; switching it on asks first, because the browser then
 // sends the IP address and a position to open-meteo.com (and geojs.io). Remembered per browser.
 var wxOn=false,wxDone=false;try{wxOn=localStorage.getItem('wx')=='1'}catch(e){}
 function wxShow(){$('wxbtn').classList.toggle('on',wxOn);$('wxbtn').title='Weather: '+(wxOn?'on':'off')+' - click to change'}
-function wxOff(){$('wx').classList.add('hide');document.body.classList.remove('wxon')}
+function wxOff(){$('wx').classList.add('hide');document.body.classList.remove('wxon');fmPos()}
 $('wxbtn').onclick=function(){
 if(wxOn){wxOn=false;wxDone=false;try{localStorage.setItem('wx','0')}catch(e){}wxOff()}
 else{if(!confirm('Show the weather?\n\nYour browser then sends your IP address and a position (the position of the logger if it has a GPS fix, otherwise an approximate position from your IP address) to open-meteo.com and geojs.io. The logger itself sends nothing.'))return;
@@ -224,6 +227,49 @@ function sortTable() {
     ths[c].textContent = ths[c].getAttribute("data-label") + (c == sortCol ? (sortDesc ? " ▼" : " ▲") : "");
   }
 }
+// Progress panel for downloads (the logger is busy while it sends a file).
+var busy=false;
+function prog(t,p,all){var g=$('prog');g.classList.toggle('hide',t===null);if(t===null)return;$('prog-t').textContent=t;
+$('prog-b').style.width=(p<0?100:p)+'%';$('prog-b').classList.toggle('run',p<0);$('prog-a').style.width=all+'%'}
+function download(l){var i=0,ok=0;busy=true;(function next(){if(i>=l.length){busy=false;prog(l.length>1?ok+' of '+l.length+' files downloaded':'Downloaded',100,100);setTimeout(function(){prog(null)},2500);return}
+var p=l[i],n=p.replace(/^.*\//,''),q=new XMLHttpRequest(),k=i++;q.open('GET','/dl?f='+encodeURIComponent(p));q.responseType='blob';
+var lab=(l.length>1?(k+1)+'/'+l.length+' ':'')+n;prog(lab+' ...',-1,k/l.length*100);
+q.onprogress=function(e){if(e.lengthComputable){var f=e.loaded/e.total;prog(lab+' '+Math.round(f*100)+'% ('+(e.total/1048576).toFixed(1)+' MB)',f*100,(k+f)/l.length*100)}};
+q.onload=function(){if(q.status==200){ok++;var a=document.createElement('a'),u=URL.createObjectURL(q.response);a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},10000)}next()};
+q.onerror=function(){next()};q.send()})()}
+function selected(){return Array.prototype.filter.call(document.querySelectorAll('.sel'),function(c){return c.checked})}
+// The action bar sits just above the weather bar (when that is shown).
+function fmPos(){var b=$('actbar'),w=$('wx');if(b)b.style.bottom=(w&&!w.classList.contains('hide')?w.getBoundingClientRect().height:0)+'px'}
+if(window.ResizeObserver)new ResizeObserver(fmPos).observe($('wx'));  // the weather bar changes height (wrapping, fonts)
+function fmUpdate(){var b=$('actbar');if(!b)return;var l=selected().map(function(c){return c.value}),n=l.length;fmPos();
+$('selcount').textContent=n?n+(innerWidth<520?'':' selected'):'';b.querySelectorAll('button').forEach(function(x){x.disabled=!n||(x.dataset.act=='rename'&&n!=1)})}
+function fmRun(act){var l=selected().map(function(c){return c.value});if(!l.length)return;
+if(act=='download')return download(l);
+if(act=='delete'&&!confirm('Delete '+l.length+' file(s)?'))return;
+var extra={};if(act=='rename'){var o=l[0].replace(/^.*\//,''),nn=prompt('New name for '+o,o);if(!nn||nn==o)return;nn=nn.trim();
+if(!/\.[A-Za-z0-9]+$/.test(nn))nn+=o.replace(/^[^.]*/,'');if(/[\/\\]/.test(nn))return alert('No / or \\ in the name');extra.to=nn}
+fetch('/fileop',{method:'POST',body:new URLSearchParams(Object.assign({act:act,files:l.join('\n')},extra))}).then(function(r){return r.json()}).then(function(j){
+if(j.skipped)alert(act=='rename'?'Rename failed (name in use or not allowed)':j.done+' done, '+j.skipped+' skipped (config files are kept)');location.reload()}).catch(function(){alert('No answer from the logger')})}
+window.addEventListener('DOMContentLoaded',function(){var t=$('esplogger');if(!t||!t.classList.contains('filelist'))return;
+document.querySelectorAll('.sel').forEach(function(c){c.addEventListener('change',fmUpdate)});
+$('selall').addEventListener('change',function(){var on=this.checked;document.querySelectorAll('.sel').forEach(function(c){c.checked=on&&c.closest('tr').style.display!='none'});fmUpdate()});
+$('actbar').addEventListener('click',function(e){var a=e.target.getAttribute('data-act');if(a)fmRun(a)});fmUpdate();addEventListener('resize',fmPos);fmTools()});
+function ext(v){var m=v.toLowerCase().match(/[$!]?\.([a-z0-9]+)$/);return m?m[1]:'other'}
+function fmFilter(){var f=[];try{f=JSON.parse(localStorage.getItem('ext'))||[]}catch(e){}
+document.querySelectorAll('.sel').forEach(function(c){var show=!f.length||f.indexOf(ext(c.value))>=0;c.closest('tr').style.display=show?'':'none';if(!show)c.checked=false});
+$('fbtn').classList.toggle('on',f.length>0);$('fbtn').title=f.length?'Showing: .'+f.join(', .'):'Filter on file type';fmUpdate()}
+function fmTools(){var h=document.querySelector('.fhead');if(!h||$('fbtn'))return;
+var exts={};document.querySelectorAll('.sel').forEach(function(c){exts[ext(c.value)]=1});
+var b=document.createElement('button');b.type='button';b.id='fbtn';b.className='nerd';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>';
+h.querySelector('h3').nextSibling.after(b);
+var o=document.createElement('select');o.id='sortsel';o.title='Sort';
+[['2d','Newest first'],['2a','Oldest first'],['0a','Name A-Z'],['0d','Name Z-A'],['1d','Largest first'],['1a','Smallest first']].forEach(function(x){var e=document.createElement('option');e.value=x[0];e.textContent=x[1];o.appendChild(e)});
+o.onchange=function(){sortCol=+o.value[0];sortDesc=o.value[1]=='d';sortTable()};b.after(o);
+var d=$('fdlg');d.querySelector('.fl').innerHTML='';Object.keys(exts).sort().forEach(function(x){var l=document.createElement('label');l.innerHTML='<input type="checkbox" value="'+x+'"> .'+x;d.querySelector('.fl').appendChild(l)});
+b.onclick=function(){var f=[];try{f=JSON.parse(localStorage.getItem('ext'))||[]}catch(e){}d.querySelectorAll('input').forEach(function(i){i.checked=f.indexOf(i.value)>=0});d.showModal()};
+d.querySelector('[data-f=ok]').onclick=function(){var f=[];d.querySelectorAll('input:checked').forEach(function(i){f.push(i.value)});try{localStorage.setItem('ext',JSON.stringify(f))}catch(e){}d.close();fmFilter()};
+d.querySelector('[data-f=all]').onclick=function(){try{localStorage.removeItem('ext')}catch(e){}d.close();fmFilter()};
+d.addEventListener('click',function(e){if(e.target==d)d.close()});fmFilter()}
 )=====";
 
 //Config Part

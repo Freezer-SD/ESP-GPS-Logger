@@ -157,86 +157,113 @@ void SD_file_download(String filename) {
   }
 }
 //Prints the directory, it is called in void SD_dir()
-void printDirectory(const char* dirname, uint8_t levels) {
-  File root;
-  if (sdOK) root = SD_MMC.open(dirname);
-  if (LITTLEFS_OK) root = LITTLEFS.open(dirname);
-  if (!root) {
-    return;
+// ---------------------------------------------------------------------------
+// File manager: list, move to /Archive and actions on selected files.
+extern SemaphoreHandle_t fileSystemMutex;
+
+fs::FS& logFs() { return sdOK ? (fs::FS&)SD_MMC : (fs::FS&)LITTLEFS; }
+String baseName(const String& p) { return p.substring(p.lastIndexOf('/') + 1); }
+bool isProtectedFile(const String& p) {
+  const String b = baseName(p);
+  return b == "config.txt" || b == "config_backup.txt";
+}
+
+// Files older than archive_days (config) move to /Archive (the "Archive Files" menu item).
+void autoArchive() {
+  File root = logFs().open("/");
+  if (!root) return;
+  time_t now;
+  time(&now);
+  if (!logFs().exists("/Archive")) logFs().mkdir("/Archive");
+  File f = root.openNextFile();
+  while (f) {
+    const String name = String(f.name());
+    const time_t t = f.getLastWrite();
+    const bool old = !f.isDirectory() && t > EPOCH_2022 && t < now - config.archive_days * 24 * 3600;
+    f = root.openNextFile();
+    if (old && !isProtectedFile(name) && !baseName(name).startsWith(".")) {
+      logFs().rename(name, "/Archive/" + baseName(name));
+      Serial.println("[files] archived " + name);
+    }
   }
-  if (!root.isDirectory()) {
-    return;
-  }
+  root.close();
+}
+
+void listFiles(const char* dir) {
+  File root = logFs().open(dir);
+  if (!root || !root.isDirectory()) return;
   File file = root.openNextFile();
-  int i = 0;
   while (file) {
-    //Skip hidden / system files from macOS and Windows (._name, .Trashes, .Spotlight-V100,
-    //System Volume Information...), they are not log files (issue #13).
-    String fname = String(file.name());
-    String base = fname.substring(fname.lastIndexOf('/') + 1);
-    if (base.startsWith(".") || base == "System Volume Information") {
-      file = root.openNextFile();
-      continue;
-    }
-    time_t now;
-    time(&now);
-    if (webpage.length() > 1000) {
-      SendHTML_Content();
-    }
-    if (file.isDirectory()) {
-      if (levels == 1) {
-        if (String(file.name()) == "/Archive") {
-          webpage += "<tr>\n<td>" + String(file.isDirectory() ? "Dir" : "File") + "</td><td></td><td></td><td></td><td></td></tr>";
-          printDirectory(file.name(), levels);  //was levels-1
-        }
-      }
-    } else if ((config.archive_days > 0) & (levels == 2) & (file.getLastWrite() < (now - config.archive_days * 24 * 3600)) & (file.getLastWrite() > EPOCH_2022)) {  //older then xx days but younger then 2021, copy to archive, but not config.txt !!
-      //buffer was 40 bytes : with file_date_time = name_date_time_MAC the name is longer -> stack overflow
-      char buffer[96];
-      snprintf(buffer, sizeof(buffer), "/Archive%s", file.name());  //only rename if not Archive listing !!!
-      if ((String(file.name()) != "config.txt") & (String(file.name()) != "/config.txt") & (String(file.name()) != "/config_backup.txt") & (String(file.name()) != "config_backup.txt")) {
-        if (sdOK|LITTLEFS_OK) SD_MMC.rename(file.name(), buffer);
-      }
-    } else {
-      String filename = String(file.name());
-      if (sdOK|LITTLEFS_OK) filename.remove(0, 1);  //remove 1 character starting at index 0
-      webpage += "<tr><td width='20%'>" + filename + "</td>";
-      int bytes = file.size();
-      String fsize = "";
-      time_t file_date = file.getLastWrite();  //changes JH 19/11/2022
-      String fd = Print_time(file_date);       //Winscp MLSD expect UTC time !!!
-      //if (bytes < 1024)                     fsize = String(bytes)+" B";
-      //else if(bytes < (1024 * 1024))        fsize = String(bytes/1024.0,3)+" KB";
-      //else if(bytes < (1024 * 1024 * 1024)) fsize = String(bytes/1024.0/1024.0,3)+" MB";
-      //else                                  fsize = String(bytes/1024.0/1024.0/1024.0,3)+" GB";
-      fsize = String(bytes / 1024.0 / 1024.0, 3) + " MB";  //fsize always in MB !!!
-      webpage += "<td>" + fsize + "</td>";
-      webpage += "<td>" + fd + "</td>";  //
-      webpage += "<td>";
-      webpage += F("<form action='/' method='post'>");
-      webpage += F("<button type='submit' class='button' name='download'");
-      webpage += F("' value='");
-      webpage += "download_" + String(file.name());
-      webpage += F("'>Download</button>");
-      webpage += F("</form>");
-      webpage += "</td>";
-      webpage += "<td>";
-      if ((String(file.name()) != "config.txt") & (String(file.name()) != "/config.txt") & (String(file.name()) != "/config_backup.txt") & (String(file.name()) != "config_backup.txt")) {
-        webpage += F("<form action='/' method='post'>");
-        webpage += F("<button type='submit' name='delete' class='button_del' onclick='return confirmdelete();'");
-        webpage += F("' value='");
-        webpage += "delete_" + String(file.name());
-        webpage += F("'>Delete</button>");
-        webpage += F("</form>");
-      }
-      webpage += "</td>\n";
-      webpage += "</tr>";
+    String path = String(file.name());
+    if (!path.startsWith("/")) path = String(dir) + (strcmp(dir, "/") ? "/" : "") + path;
+    const String base = baseName(path);
+    //Skip directories and hidden / system files (._name, .Trashes, System Volume Information...)
+    if (!file.isDirectory() && !base.startsWith(".") && base != "System Volume Information") {
+      if (webpage.length() > 1000) SendHTML_Content();
+      webpage += "<tr><td><label class='f'><input type='checkbox' class='sel' value=" + attr(path) +
+                 (isProtectedFile(path) ? " data-keep='1'" : "") + "> " + base + "</label></td>";
+      webpage += "<td>" + String(file.size() / 1024.0 / 1024.0, 3) + " MB</td>";
+      const time_t t = file.getLastWrite();  //the internal flash (LittleFS) keeps no time: show "-" instead of 1970
+      webpage += "<td>" + (t > EPOCH_2022 ? Print_time(t) : String("-")) + "</td></tr>\n";
     }
     file = root.openNextFile();
-    i++;
   }
-  file.close();
+  root.close();
 }
+
+// GET /dl?f=/name : download one file (the page fetches the selected files one by one)
+void fileDownload() {
+  lastHttpMs = millis();  //a long download counts as being here, for the soft AP grace
+  const String path = server.arg("f");
+  File f = logFs().open(path, FILE_READ);
+  if (!f || f.isDirectory()) {
+    server.send(404, "text/plain", "not found");
+    return;
+  }
+  downloading_file = true;
+  server.sendHeader("Content-Disposition", "attachment; filename=\"" + baseName(path) + "\"");
+  server.sendHeader("Connection", "close");
+  server.streamFile(f, "application/octet-stream");
+  f.close();
+}
+
+// POST /fileop  act=delete|archive|restore|rename, files=path\npath..., to=new name (rename)
+void fileOp() {
+  lastHttpMs = millis();
+  const String act = server.arg("act");
+  String list = server.arg("files");
+  int done = 0, skipped = 0;
+  const bool lock = fileSystemMutex && xSemaphoreTake(fileSystemMutex, pdMS_TO_TICKS(3000)) == pdTRUE;
+  if ((act == "archive") && !logFs().exists("/Archive")) logFs().mkdir("/Archive");
+  while (list.length()) {
+    int nl = list.indexOf('\n');
+    String path = nl < 0 ? list : list.substring(0, nl);
+    list = nl < 0 ? "" : list.substring(nl + 1);
+    path.trim();
+    if (!path.length() || !logFs().exists(path) || isProtectedFile(path)) {
+      skipped++;
+      continue;
+    }
+    bool ok = false;
+    if (act == "delete") ok = logFs().remove(path);
+    else if (act == "rename") {
+      // New name in the same folder; no folders, no overwriting.
+      String to = server.arg("to");
+      to.trim();
+      const String target = path.substring(0, path.lastIndexOf('/') + 1) + to;
+      ok = to.length() && to.indexOf('/') < 0 && !to.startsWith(".") && !isProtectedFile(target) &&
+           !logFs().exists(target) && logFs().rename(path, target);
+    }
+    else if (act == "archive") ok = logFs().rename(path, "/Archive/" + baseName(path));
+    else if (act == "restore") ok = logFs().rename(path, "/" + baseName(path));
+    ok ? done++ : skipped++;
+    Serial.printf("[files] %s %s: %s\n", act.c_str(), path.c_str(), ok ? "ok" : "failed");
+  }
+  if (lock) xSemaphoreGive(fileSystemMutex);
+  server.send(200, "application/json",
+              "{\"done\":" + String(done) + ",\"skipped\":" + String(skipped) + "}");
+}
+
 
 //Delete a file from the SD, it is called in void SD_dir()
 void SD_file_delete(String filename) {
@@ -388,15 +415,33 @@ void SD_dir(int archive) {
     if (root) {
       root.rewindDirectory();
       SendHTML_Header();
-      webpage += F("<table id='esplogger'>");
-      webpage += "<h3>" + free_space + voltage_lipo + voltage_percent + firmware + "</h3>";
+      // Storage, battery and firmware are in the page header now; only the
+      // warnings stay here.
+      if (Logtime_left(Free_space()) < 200) webpage += free_space;
       if(GPS_warning) webpage += gps_warning;
       if(CPU_freq_warning) webpage += CPU_freq;
       if(Data_rate_overload)webpage += Data_rate_high;
       if(Shutdown_warning)webpage += Shutdown_low;
-      webpage += F("<tr><th>Name</th><th>Size</th><th>Timestamp</th><th>Download</th><th>Delete</th></tr>");
-      printDirectory("/", archive);
+      const bool inArchive = (archive == 1);
+      webpage += inArchive ? F("<div class='fhead'><h3>Archive</h3><a class='nerd on' href='/' title='Back to the files'>")
+                           : F("<div class='fhead'><h3>Files</h3><a class='nerd' href='/archive_list' title='Show the archive'>");
+      webpage += F("<svg viewBox='0 0 24 24'><path d='M3 3h18v5H3zm1 6h16v12H4zm5 3v2h6v-2z'/></svg></a>"
+                   "<span id='selcount'></span><label class='selall'><input type='checkbox' id='selall'> all</label></div>");
+      webpage += F("<table id='esplogger' class='filelist'>");
+      webpage += F("<tr><th>Name</th><th>Size</th><th>Timestamp</th></tr>");
+      if (archive == 2 && config.archive_days > 0) autoArchive();  //"Archive Files": move the old files first
+      listFiles(inArchive ? "/Archive" : "/");
       webpage += F("\n</table>");
+      if (!inArchive && config.archive_days > 0)  //was the "Archive Files" menu item
+        webpage += "<p class='sub'><a class='button' href='/archive_file' onclick=\"return confirm('Move all files older than " +
+                   String(config.archive_days) + " days to the archive?')\">Archive old files (&gt;" + String(config.archive_days) +
+                   " days)</a></p>";
+      // Action bar for the selected files (shown by the page script).
+      webpage += F("<div id='actbar'><button type='button' data-act='download'>Download</button>");
+      webpage += inArchive ? F("<button type='button' data-act='restore'>Restore</button>")
+                           : F("<button type='button' data-act='archive'>Archive</button>");
+      webpage += F("<button type='button' data-act='delete' class='button_del'>Delete</button>"
+                   "<button type='button' data-act='rename'>Rename</button></div>");
       SendHTML_Content();
       root.close();
     } else {
@@ -901,6 +946,8 @@ void OTA_setup(void) {
   server.on("/", SD_directory);
   server.on("/archive_list", SD_archive_list);
   server.on("/archive_file", SD_archive_file);
+  server.on("/dl", HTTP_GET, fileDownload);
+  server.on("/fileop", HTTP_POST, fileOp);
   server.on("/upload", File_Upload);
   server.on("/gpstc",GPSTC_Upload);
   server.on("/sleep", HTTP_POST, Web_sleep);
