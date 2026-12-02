@@ -838,7 +838,10 @@ String statusJson() {
     j += ",\"wifi\":null";
   }
   j += ",\"gps\":{\"chip\":\"" + String(ubxMessage.monVER.swVersion[0] ? gpsChip(0) : "") + "\",\"sats\":" +
-       String(ubxMessage.navPvt.numSV) + ",\"fix\":" + String(ubxMessage.navPvt.fixType) + "}}";
+       String(ubxMessage.navPvt.numSV) + ",\"fix\":" + String(ubxMessage.navPvt.fixType) + "}";
+  if (ubxMessage.navPvt.fixType >= 2)  // position of the logger, 3 decimals (about 100 m), only for the weather bar
+    j += ",\"pos\":{\"lat\":" + String(ubxMessage.navPvt.lat / 10000000.0f, 3) + ",\"lon\":" + String(ubxMessage.navPvt.lon / 10000000.0f, 3) + "}";
+  j += "}";
   return j;
 }
 

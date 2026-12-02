@@ -87,4 +87,4 @@ dialog#info h4{margin-bottom:6px}dialog#info p{margin-bottom:12px}
 @keyframes pr{from{background-position:-50% 0}to{background-position:150% 0}}
 @media(max-width:520px){#actbar{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:6px 4px}#actbar button{font-size:.7rem;padding:4px 0;letter-spacing:-.1px}}
 .fhead{flex-wrap:nowrap}#sortsel{min-width:0;max-width:40vw}
-#theme{background:none;border:1px solid var(--line);border-radius:999px;width:32px;height:32px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:inherit;flex:none}#theme svg{width:18px;height:18px;fill:currentColor}
+#theme,#wxbtn{background:none;border:1px solid var(--line);border-radius:999px;width:32px;height:32px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:inherit;flex:none}#theme svg,#wxbtn svg{width:18px;height:18px;fill:currentColor}#wxbtn.on{color:var(--ac,#2a6fb0);border-color:currentColor}body.wxon main{padding-bottom:64px}
