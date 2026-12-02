@@ -13,8 +13,8 @@ const char html_header[] PROGMEM = R"=====(
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESP-GPS-Logger</title>
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png"><link rel="apple-touch-icon" href="/esp-gps-icon-180.png">
-<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=@V@"><link rel="apple-touch-icon" href="/esp-gps-icon-180.png?v=@V@">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script><link rel="stylesheet" href="/app.css?v=@V@"><script src="/app.js?v=@V@" defer></script>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-sat" viewBox="0 0 24 24"><path d="M3 21v-4h3v4zm6 0v-9h3v9zm6 0V7h3v14z"/></symbol>
 <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm-4.6-5.2-1.5-1.5a8.6 8.6 0 0 1 12.2 0l-1.5 1.5a6.5 6.5 0 0 0-9.2 0zM4.3 11.7 2.8 10.2a13 13 0 0 1 18.4 0l-1.5 1.5a10.9 10.9 0 0 0-15.4 0z"/></symbol>
