@@ -24,7 +24,28 @@ var g=$('c-sig');if(s.wifi){g.querySelector('use').setAttribute('href','#i-wifi'
 else{chip('c-sig',s.gps.chip?s.gps.chip+' '+s.gps.sats:'no GPS',!s.gps.sats)}
 showSd();
 showBat();var h=13*Math.max(0,Math.min(100,s.batPct))/100;$('batfill').setAttribute('height',h.toFixed(1));$('batfill').setAttribute('y',(19.5-h).toFixed(1));
-}).catch(function(){})}
+if(wxOn&&!wxDone&&!(s.wifi&&s.wifi.ap)){wxDone=true;wxStart()}}).catch(function(){})}
+function wxStart(){if(S&&S.pos)return wx(S.pos.lat,S.pos.lon,'GPS');
+fetch('https://get.geojs.io/v1/ip/geo.json').then(function(r){return r.json()}).then(function(g){wx(g.latitude,g.longitude,g.city||'')}).catch(function(){})}
+var SKY={0:'\u2600\ufe0f',1:'\ud83c\udf24\ufe0f',2:'\u26c5',3:'\u2601\ufe0f',45:'\ud83c\udf2b\ufe0f',48:'\ud83c\udf2b\ufe0f',51:'\ud83c\udf26\ufe0f',53:'\ud83c\udf26\ufe0f',55:'\ud83c\udf26\ufe0f',61:'\ud83c\udf27\ufe0f',63:'\ud83c\udf27\ufe0f',65:'\ud83c\udf27\ufe0f',71:'\ud83c\udf28\ufe0f',73:'\ud83c\udf28\ufe0f',75:'\ud83c\udf28\ufe0f',80:'\ud83c\udf26\ufe0f',81:'\ud83c\udf27\ufe0f',82:'\ud83c\udf27\ufe0f',95:'\u26c8\ufe0f',96:'\u26c8\ufe0f',99:'\u26c8\ufe0f'};
+function bft(k){var b=[1,4,7,11,17,22,28,34,41,48,56,64];for(var i=0;i<b.length;i++)if(k<b[i])return i;return 12}
+function wx(lat,lon,place){fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,cloud_cover,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kn&timezone=auto')
+.then(function(r){return r.json()}).then(function(j){var c=j.current;if(!c)return;
+$('wx-sky').textContent=SKY[c.weather_code]||'';$('wx-sky').title=c.cloud_cover+'% clouds';
+$('wx-temp').textContent=Math.round(c.temperature_2m)+'\u00b0C';
+$('wx-wind').textContent=Math.round(c.wind_speed_10m)+' kn';
+$('wx-more').textContent='gusts '+Math.round(c.wind_gusts_10m)+' \u00b7 '+bft(c.wind_speed_10m)+' Bft \u00b7 '+['N','NE','E','SE','S','SW','W','NW'][Math.round(c.wind_direction_10m/45)%8]+' \u00b7 '+c.cloud_cover+'% \u2601'+(place?' \u00b7 '+place:'');
+$('wx-arrow').style.transform='rotate('+(c.wind_direction_10m+180)+'deg)';$('wx').classList.remove('hide');document.body.classList.add('wxon')}).catch(function(){})}
+// Weather bar: off by default; switching it on asks first, because the browser then
+// sends the IP address and a position to open-meteo.com (and geojs.io). Remembered per browser.
+var wxOn=false,wxDone=false;try{wxOn=localStorage.getItem('wx')=='1'}catch(e){}
+function wxShow(){$('wxbtn').classList.toggle('on',wxOn);$('wxbtn').title='Weather: '+(wxOn?'on':'off')+' - click to change'}
+function wxOff(){$('wx').classList.add('hide');document.body.classList.remove('wxon')}
+$('wxbtn').onclick=function(){
+if(wxOn){wxOn=false;wxDone=false;try{localStorage.setItem('wx','0')}catch(e){}wxOff()}
+else{if(!confirm('Show the weather?\n\nYour browser then sends your IP address and a position (the position of the logger if it has a GPS fix, otherwise an approximate position from your IP address) to open-meteo.com and geojs.io. The logger itself sends nothing.'))return;
+wxOn=true;try{localStorage.setItem('wx','1')}catch(e){}if(S){wxDone=true;wxStart()}}
+wxShow()};wxShow();
 status();setInterval(function(){if(!document.hidden)status()},15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)status()});
 function confirmdelete() {
     return !0 == confirm("Want to delete?");

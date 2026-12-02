@@ -24,13 +24,14 @@ const char html_header[] PROGMEM = R"=====(
 <header id="top"><div class="container">
 <a class="brand" href="/"><span class="tile"><svg viewBox="0 0 240 240"><path fill-rule="evenodd" d="M204 222 206 222 207 220 208 222 218 222 221 216 211 216 209 219 208 216 205 216zM207 219 208 218 209 220 208 221zM211 220 213 217 217 217 218 218 216 221 212 221zM184 222 190 222 191 221 192 222 194 221 195 222 200 222 203 216 199 216 194 220 191 216 187 216zM196 220 199 218 200 219 199 221zM187 219 189 218 191 221 190 222 188 221zM178 165 171 169 167 174 165 179 165 189 167 194 170 198 174 201 179 203 189 203 195 200 200 195 203 189 203 179 201 174 198 170 194 167 189 165zM208 78 192 77 191 76 172 77 171 78 166 78 165 79 157 80 145 84 129 92 120 98 100 117 92 128 84 143 78 160 77 169 75 175 75 186 78 196 82 203 90 211 99 216 105 218 121 218 127 216 135 212 146 200 149 194 152 177 156 169 164 160 172 155 178 153 182 153 183 152 197 153 205 157 208 156 214 147 215 138 216 137 216 131 217 130 216 127 203 122 191 121 190 120 170 122 161 125 151 130 144 135 134 145 129 152 123 164 120 174 119 184 116 187 112 188 106 183 109 165 116 149 126 135 142 121 157 113 170 109 175 109 176 108 198 108 199 109 209 110 213 96 213 91zM180 42 165 33 145 37 130 42 109 52 95 61 86 68 67 87 52 108 49 115 46 119 46 121 40 133 33 157 32 167 40 180 47 188 62 188 63 168 64 167 65 158 69 145 79 124 92 106 105 93 123 80 139 72 153 67 166 65 167 64 186 63 186 48zM129 23 128 22 107 22 106 23 101 23 100 24 92 25 74 32 57 43 41 59 33 71 27 83 23 95 23 99 21 105 21 112 20 113 20 128 21 130 27 132 32 118 41 101 56 80 71 64 84 53 100 42 119 32 130 28zM42 28 28 42 21 51 13 64 5 83 5 86 2 95 2 99 1 100 1 108 0 109 0 129 1 130 1 137 2 138 4 151 8 163 19 185 34 204 46 214 67 226 69 226 83 232 86 232 90 234 94 234 99 236 103 236 104 237 119 238 120 239 239 239 239 116 238 115 238 107 237 106 237 101 236 100 236 96 235 95 233 84 227 70 227 68 220 55 210 41 193 25 174 13 160 7 151 5 147 3 143 3 137 1 129 1 128 0 108 0 107 1 100 1 99 2 87 4 64 13 51 21zM210 234 211 233 216 233 213 233 212 232 214 229 220 229 221 230 220 231 216 231 219 231 220 232 218 235 211 235zM202 234 205 229 211 229 212 230 210 233 205 233 204 235zM194 234 194 232 196 229 203 229 204 230 197 232 197 233 199 233 202 231 203 232 201 235 195 235zM172 234 173 233 177 233 174 233 173 232 174 231 178 231 174 231 173 230 174 229 181 229 182 230 181 232 182 231 186 231 183 231 182 230 183 229 188 229 189 230 188 233 184 233 188 233 189 234 188 235 181 235 180 234 179 235 173 235zM163 234 166 229 172 229 173 230 172 233 167 233 165 235zM155 234 156 233 160 233 157 233 156 232 158 229 164 229 165 230 164 231 160 231 163 231 164 232 162 235 156 235zM146 234 149 229 156 229 157 230 156 231 151 231 155 231 156 232 155 233 150 233 154 233 155 234 154 235 147 235zM53 36 71 24 88 17 100 15 101 14 107 14 108 13 129 13 130 14 136 14 137 15 149 17 169 25 187 37 202 52 209 62 216 75 221 89 221 92 224 101 224 106 225 107 225 114 226 115 226 225 225 226 119 226 118 225 105 224 104 223 100 223 79 217 64 210 53 203 39 190 27 173 18 153 18 150 16 146 15 138 14 137 14 130 13 129 13 108 14 107 14 101 15 100 17 88 25 69 36 53z"/></svg></span>
 <span><b id="dev">ESP-GPS-Logger</b><small id="fw">&nbsp;</small></span></a>
-<span class="gear" id="gear"><button type="button" id="theme" title="Theme: automatic"><svg viewBox="0 0 24 24"><path id="theme-i" d=""/></svg></button></span>
+<span class="gear" id="gear"><button type="button" id="wxbtn" title="Weather: off"><svg viewBox="0 0 24 24"><path d="M6.5 19a4.5 4.5 0 0 1-.4-8.98A6 6 0 0 1 17.7 9.5 4.8 4.8 0 0 1 17.5 19z"/></svg></button><button type="button" id="theme" title="Theme: automatic"><svg viewBox="0 0 24 24"><path id="theme-i" d=""/></svg></button></span>
 <div class="chips">
 <span class="chip" id="c-time"><span>--:--</span></span>
 <span class="chip" id="c-sig"><svg><use href="#i-sat"/></svg><span>-</span></span>
 <span class="chip" id="c-sd"><svg><use href="#i-sd"/></svg><span>-</span></span>
 <span class="chip" id="c-bat"><svg viewBox="0 0 24 24"><path d="M9 1h6v2h2a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2zM7 5v16h10V5z"/><rect id="batfill" x="8.5" y="19.5" width="7" height="0"/></svg><span>-</span></span>
 </div>
+<div id="wx" class="hide"><span id="wx-sky"></span><b id="wx-temp"></b><svg class="arrow" id="wx-arrow" viewBox="0 0 24 24"><path d="M12 2l6 18-6-4-6 4z"/></svg><b id="wx-wind"></b><small id="wx-more"></small></div>
 </div></header>
 <nav><div class="container">
 <a href="/">Files</a><a href="/archive_file">Archive Files</a><a href="/archive_list">Archive List</a><a href="/upload">Upload</a><a href="/config">Configuration</a><a href="/firmware">Firmware</a><a href="/gpstc">GPSTC</a><a href="https://github.com/RP6conrad/ESP-GPS-Logger" target="_blank">GitHub &#8599;</a>
@@ -127,7 +128,7 @@ dialog#info h4{margin-bottom:6px}dialog#info p{margin-bottom:12px}
 @keyframes pr{from{background-position:-50% 0}to{background-position:150% 0}}
 @media(max-width:520px){#actbar{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:6px 4px}#actbar button{font-size:.7rem;padding:4px 0;letter-spacing:-.1px}}
 .fhead{flex-wrap:nowrap}#sortsel{min-width:0;max-width:40vw}
-#theme{background:none;border:1px solid var(--line);border-radius:999px;width:32px;height:32px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:inherit;flex:none}#theme svg{width:18px;height:18px;fill:currentColor})=====";
+#theme,#wxbtn{background:none;border:1px solid var(--line);border-radius:999px;width:32px;height:32px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:inherit;flex:none}#theme svg,#wxbtn svg{width:18px;height:18px;fill:currentColor}#wxbtn.on{color:var(--ac,#2a6fb0);border-color:currentColor}body.wxon main{padding-bottom:64px})=====";
 const char app_js[] PROGMEM = R"=====(var $=function(i){return document.getElementById(i)},P=location.pathname;
 // Day/night: automatic (follows the device), light or dark; remembered.
 var TI={auto:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2v14a7 7 0 0 1 0-14z',light:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 2.8l2.1 2.1-1.4 1.4-2.1-2.1zm13.4 13.4 2.1 2.1-1.4 1.4-2.1-2.1zM2.8 19.8l2.1-2.1 1.4 1.4-2.1 2.1zM16.2 6.3l2.1-2.1 1.4 1.4-2.1 2.1z',dark:'M14 2a10 10 0 1 0 8 15.9A8 8 0 0 1 14 2z'};
@@ -154,7 +155,28 @@ var g=$('c-sig');if(s.wifi){g.querySelector('use').setAttribute('href','#i-wifi'
 else{chip('c-sig',s.gps.chip?s.gps.chip+' '+s.gps.sats:'no GPS',!s.gps.sats)}
 showSd();
 showBat();var h=13*Math.max(0,Math.min(100,s.batPct))/100;$('batfill').setAttribute('height',h.toFixed(1));$('batfill').setAttribute('y',(19.5-h).toFixed(1));
-}).catch(function(){})}
+if(wxOn&&!wxDone&&!(s.wifi&&s.wifi.ap)){wxDone=true;wxStart()}}).catch(function(){})}
+function wxStart(){if(S&&S.pos)return wx(S.pos.lat,S.pos.lon,'GPS');
+fetch('https://get.geojs.io/v1/ip/geo.json').then(function(r){return r.json()}).then(function(g){wx(g.latitude,g.longitude,g.city||'')}).catch(function(){})}
+var SKY={0:'\u2600\ufe0f',1:'\ud83c\udf24\ufe0f',2:'\u26c5',3:'\u2601\ufe0f',45:'\ud83c\udf2b\ufe0f',48:'\ud83c\udf2b\ufe0f',51:'\ud83c\udf26\ufe0f',53:'\ud83c\udf26\ufe0f',55:'\ud83c\udf26\ufe0f',61:'\ud83c\udf27\ufe0f',63:'\ud83c\udf27\ufe0f',65:'\ud83c\udf27\ufe0f',71:'\ud83c\udf28\ufe0f',73:'\ud83c\udf28\ufe0f',75:'\ud83c\udf28\ufe0f',80:'\ud83c\udf26\ufe0f',81:'\ud83c\udf27\ufe0f',82:'\ud83c\udf27\ufe0f',95:'\u26c8\ufe0f',96:'\u26c8\ufe0f',99:'\u26c8\ufe0f'};
+function bft(k){var b=[1,4,7,11,17,22,28,34,41,48,56,64];for(var i=0;i<b.length;i++)if(k<b[i])return i;return 12}
+function wx(lat,lon,place){fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,cloud_cover,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kn&timezone=auto')
+.then(function(r){return r.json()}).then(function(j){var c=j.current;if(!c)return;
+$('wx-sky').textContent=SKY[c.weather_code]||'';$('wx-sky').title=c.cloud_cover+'% clouds';
+$('wx-temp').textContent=Math.round(c.temperature_2m)+'\u00b0C';
+$('wx-wind').textContent=Math.round(c.wind_speed_10m)+' kn';
+$('wx-more').textContent='gusts '+Math.round(c.wind_gusts_10m)+' \u00b7 '+bft(c.wind_speed_10m)+' Bft \u00b7 '+['N','NE','E','SE','S','SW','W','NW'][Math.round(c.wind_direction_10m/45)%8]+' \u00b7 '+c.cloud_cover+'% \u2601'+(place?' \u00b7 '+place:'');
+$('wx-arrow').style.transform='rotate('+(c.wind_direction_10m+180)+'deg)';$('wx').classList.remove('hide');document.body.classList.add('wxon')}).catch(function(){})}
+// Weather bar: off by default; switching it on asks first, because the browser then
+// sends the IP address and a position to open-meteo.com (and geojs.io). Remembered per browser.
+var wxOn=false,wxDone=false;try{wxOn=localStorage.getItem('wx')=='1'}catch(e){}
+function wxShow(){$('wxbtn').classList.toggle('on',wxOn);$('wxbtn').title='Weather: '+(wxOn?'on':'off')+' - click to change'}
+function wxOff(){$('wx').classList.add('hide');document.body.classList.remove('wxon')}
+$('wxbtn').onclick=function(){
+if(wxOn){wxOn=false;wxDone=false;try{localStorage.setItem('wx','0')}catch(e){}wxOff()}
+else{if(!confirm('Show the weather?\n\nYour browser then sends your IP address and a position (the position of the logger if it has a GPS fix, otherwise an approximate position from your IP address) to open-meteo.com and geojs.io. The logger itself sends nothing.'))return;
+wxOn=true;try{localStorage.setItem('wx','1')}catch(e){}if(S){wxDone=true;wxStart()}}
+wxShow()};wxShow();
 status();setInterval(function(){if(!document.hidden)status()},15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)status()});
 function confirmdelete() {
     return !0 == confirm("Want to delete?");
