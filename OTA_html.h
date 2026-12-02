@@ -10,341 +10,206 @@ inline String kortApiKey(const String& key) {
 }
 //header file readable
 const char html_header[] PROGMEM = R"=====(
-<html><head><meta charset="UTF-8"><title>ESP-GPS-Logger</title>
- <style>
-        .button {
-            background-color: #04aa6d; /* Green */
-            border: none;
-            color: white;
-            padding: 8px 20px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            margin: 4px 2px;
-            cursor: pointer;
-            border-radius: 8px;
-        }
-        .button_del {
-            background-color: #ab7373; /* red */
-            border: none;
-            color: white;
-            padding: 8px 20px;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 16px;
-            margin: 4px 2px;
-            cursor: pointer;
-            border-radius: 8px;
-        }
-        #navbar,
-        #navbar-menu {
-            position: fixed;
-            left: 0;
-            right: 0;
-        }
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP-GPS-Logger</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png"><link rel="apple-touch-icon" href="/esp-gps-icon-180.png">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-sat" viewBox="0 0 24 24"><path d="M3 21v-4h3v4zm6 0v-9h3v9zm6 0V7h3v14z"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm-4.6-5.2-1.5-1.5a8.6 8.6 0 0 1 12.2 0l-1.5 1.5a6.5 6.5 0 0 0-9.2 0zM4.3 11.7 2.8 10.2a13 13 0 0 1 18.4 0l-1.5 1.5a10.9 10.9 0 0 0-15.4 0z"/></symbol>
+<symbol id="i-sd" viewBox="0 0 24 24"><path d="M8 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6zm2 2v4h2V4zm3 0v4h2V4zm3 0v4h2V4z"/></symbol>
+</defs></svg>
+</head><body>
+<header id="top"><div class="container">
+<a class="brand" href="/"><span class="tile"><svg viewBox="0 0 240 240"><path fill-rule="evenodd" d="M204 222 206 222 207 220 208 222 218 222 221 216 211 216 209 219 208 216 205 216zM207 219 208 218 209 220 208 221zM211 220 213 217 217 217 218 218 216 221 212 221zM184 222 190 222 191 221 192 222 194 221 195 222 200 222 203 216 199 216 194 220 191 216 187 216zM196 220 199 218 200 219 199 221zM187 219 189 218 191 221 190 222 188 221zM178 165 171 169 167 174 165 179 165 189 167 194 170 198 174 201 179 203 189 203 195 200 200 195 203 189 203 179 201 174 198 170 194 167 189 165zM208 78 192 77 191 76 172 77 171 78 166 78 165 79 157 80 145 84 129 92 120 98 100 117 92 128 84 143 78 160 77 169 75 175 75 186 78 196 82 203 90 211 99 216 105 218 121 218 127 216 135 212 146 200 149 194 152 177 156 169 164 160 172 155 178 153 182 153 183 152 197 153 205 157 208 156 214 147 215 138 216 137 216 131 217 130 216 127 203 122 191 121 190 120 170 122 161 125 151 130 144 135 134 145 129 152 123 164 120 174 119 184 116 187 112 188 106 183 109 165 116 149 126 135 142 121 157 113 170 109 175 109 176 108 198 108 199 109 209 110 213 96 213 91zM180 42 165 33 145 37 130 42 109 52 95 61 86 68 67 87 52 108 49 115 46 119 46 121 40 133 33 157 32 167 40 180 47 188 62 188 63 168 64 167 65 158 69 145 79 124 92 106 105 93 123 80 139 72 153 67 166 65 167 64 186 63 186 48zM129 23 128 22 107 22 106 23 101 23 100 24 92 25 74 32 57 43 41 59 33 71 27 83 23 95 23 99 21 105 21 112 20 113 20 128 21 130 27 132 32 118 41 101 56 80 71 64 84 53 100 42 119 32 130 28zM42 28 28 42 21 51 13 64 5 83 5 86 2 95 2 99 1 100 1 108 0 109 0 129 1 130 1 137 2 138 4 151 8 163 19 185 34 204 46 214 67 226 69 226 83 232 86 232 90 234 94 234 99 236 103 236 104 237 119 238 120 239 239 239 239 116 238 115 238 107 237 106 237 101 236 100 236 96 235 95 233 84 227 70 227 68 220 55 210 41 193 25 174 13 160 7 151 5 147 3 143 3 137 1 129 1 128 0 108 0 107 1 100 1 99 2 87 4 64 13 51 21zM210 234 211 233 216 233 213 233 212 232 214 229 220 229 221 230 220 231 216 231 219 231 220 232 218 235 211 235zM202 234 205 229 211 229 212 230 210 233 205 233 204 235zM194 234 194 232 196 229 203 229 204 230 197 232 197 233 199 233 202 231 203 232 201 235 195 235zM172 234 173 233 177 233 174 233 173 232 174 231 178 231 174 231 173 230 174 229 181 229 182 230 181 232 182 231 186 231 183 231 182 230 183 229 188 229 189 230 188 233 184 233 188 233 189 234 188 235 181 235 180 234 179 235 173 235zM163 234 166 229 172 229 173 230 172 233 167 233 165 235zM155 234 156 233 160 233 157 233 156 232 158 229 164 229 165 230 164 231 160 231 163 231 164 232 162 235 156 235zM146 234 149 229 156 229 157 230 156 231 151 231 155 231 156 232 155 233 150 233 154 233 155 234 154 235 147 235zM53 36 71 24 88 17 100 15 101 14 107 14 108 13 129 13 130 14 136 14 137 15 149 17 169 25 187 37 202 52 209 62 216 75 221 89 221 92 224 101 224 106 225 107 225 114 226 115 226 225 225 226 119 226 118 225 105 224 104 223 100 223 79 217 64 210 53 203 39 190 27 173 18 153 18 150 16 146 15 138 14 137 14 130 13 129 13 108 14 107 14 101 15 100 17 88 25 69 36 53z"/></svg></span>
+<span><b id="dev">ESP-GPS-Logger</b><small id="fw">&nbsp;</small></span></a>
+<span class="gear" id="gear"><button type="button" id="theme" title="Theme: automatic"><svg viewBox="0 0 24 24"><path id="theme-i" d=""/></svg></button></span>
+<div class="chips">
+<span class="chip" id="c-time"><span>--:--</span></span>
+<span class="chip" id="c-sig"><svg><use href="#i-sat"/></svg><span>-</span></span>
+<span class="chip" id="c-sd"><svg><use href="#i-sd"/></svg><span>-</span></span>
+<span class="chip" id="c-bat"><svg viewBox="0 0 24 24"><path d="M9 1h6v2h2a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2zM7 5v16h10V5z"/><rect id="batfill" x="8.5" y="19.5" width="7" height="0"/></svg><span>-</span></span>
+</div>
+</div></header>
+<nav><div class="container">
+<a href="/">Files</a><a href="/archive_file">Archive Files</a><a href="/archive_list">Archive List</a><a href="/upload">Upload</a><a href="/config">Configuration</a><a href="/firmware">Firmware</a><a href="/gpstc">GPSTC</a><a href="https://github.com/RP6conrad/ESP-GPS-Logger" target="_blank">GitHub &#8599;</a>
+</div></nav>
+<main class="container">
 
-        :root {
-            --navbar-bg-color: hsl(0, 0%, 15%);
-            --navbar-text-color: hsl(0, 0%, 85%);
-            --navbar-text-color-focus: white;
-            --navbar-bg-contrast: hsl(0, 0%, 25%);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            height: 100vh;
-            font-family: Arial, Helvetica, sans-serif;
-            line-height: 1.6;
-        }
-
-        .container {
-            max-width: 1000px;
-            padding-left: 1.4rem;
-            padding-right: 1.4rem;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        #navbar {
-            --navbar-height: 64px;
-            height: var(--navbar-height);
-            background-color: var(--navbar-bg-color);
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
-        }
-
-        .navbar-container {
-            display: flex;
-            justify-content: space-between;
-            height: 100%;
-            align-items: center;
-        }
-
-        .navbar-item {
-            margin: 0.4em;
-            width: 100%;
-        }
-
-        .home-link,
-        .navbar-link {
-            color: var(--navbar-text-color);
-            text-decoration: none;
-            display: flex;
-            font-weight: 400;
-            align-items: center;
-        }
-
-        .home-link:is(:focus, :hover) {
-            color: var(--navbar-text-color-focus);
-        }
-
-        .navbar-link {
-            justify-content: center;
-            width: 100%;
-            padding: 0.4em 0.8em;
-            border-radius: 5px;
-        }
-
-        .navbar-link:is(:focus, :hover) {
-            color: var(--navbar-text-color-focus);
-            background-color: var(--navbar-bg-contrast);
-        }
-
-        .navbar-logo {
-            background-color: var(--navbar-text-color-focus);
-            border-radius: 50%;
-            width: 30px;
-            height: 30px;
-            margin-right: 0.5em;
-        }
-
-        #navbar-toggle {
-            cursor: pointer;
-            border: none;
-            background-color: transparent;
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-        }
-
-        .icon-bar {
-            display: block;
-            width: 25px;
-            height: 4px;
-            margin: 2px;
-            background-color: var(--navbar-text-color);
-        }
-
-        #navbar-toggle:is(:focus, :hover) .icon-bar {
-            background-color: var(--navbar-text-color-focus);
-        }
-
-        #navbar-toggle[aria-expanded="true"] .icon-bar:is(:first-child, :last-child) {
-            position: absolute;
-            margin: 0;
-            width: 30px;
-        }
-
-        #navbar-toggle[aria-expanded="true"] .icon-bar:first-child {
-            transform: rotate(45deg);
-        }
-
-        #navbar-toggle[aria-expanded="true"] .icon-bar:nth-child(2) {
-            opacity: 0;
-        }
-
-        #navbar-toggle[aria-expanded="true"] .icon-bar:last-child {
-            transform: rotate(-45deg);
-        }
-
-        #navbar-menu {
-            top: var(--navbar-height);
-            bottom: 0;
-            opacity: 0;
-            visibility: hidden;
-        }
-
-        #navbar-toggle[aria-expanded="true"] + #navbar-menu {
-            background-color: rgba(0, 0, 0, 0.4);
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .navbar-links {
-            list-style: none;
-            position: absolute;
-            background-color: var(--navbar-bg-color);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            left: 0;
-            right: 0;
-            margin: 1.4rem;
-            border-radius: 5px;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
-        }
-
-        #navbar-toggle[aria-expanded="true"] + #navbar-menu .navbar-links {
-            padding: 1em;
-        }
-
-        @media screen and (min-width: 700px) {
-            #navbar-toggle,
-            #navbar-toggle[aria-expanded="true"] {
-                display: none;
-            }
-
-            #navbar-menu,
-            #navbar-toggle[aria-expanded="true"] #navbar-menu {
-                visibility: visible;
-                opacity: 1;
-                position: static;
-                display: block;
-                height: 100%;
-            }
-
-            #navbar-toggle[aria-expanded="true"] #navbar-menu .navbar-links,
-            .navbar-links {
-                margin: 0;
-                padding: 0;
-                box-shadow: none;
-                position: static;
-                flex-direction: row;
-                width: 100%;
-                height: 100%;
-            }
-        }
-
-        #esplogger {
-            font-family: Arial, Helvetica, sans-serif;
-            border-collapse: collapse;
-            width: 100%;
-        }
-
-        #esplogger td,
-        #esplogger th {
-            border: 1px solid #ddd;
-            padding: 8px;
-        }
-
-        #esplogger tr:nth-child(2n) {
-            background-color: #f2f2f2;
-        }
-
-        #esplogger tr:hover {
-            background-color: #ddd;
-        }
-
-        #esplogger th {
-            padding-top: 12px;
-            padding-bottom: 12px;
-            text-align: left;
-            background-color: #04aa6d;
-            color: #fff;
-        }
- </style>
- <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!--<meta name="description" content="ketwords" />-->
- </head><body><header id="navbar">
-  <nav class="navbar-container container">
-    <a href="/" class="home-link">
-      <div class="navbar-logo"></div>
-      ESP-GPS-Logger 
-      </a>
-    <button type="button" id="navbar-toggle" aria-controls="navbar-menu" aria-label="Toggle menu" aria-expanded="false">
-      <span class="icon-bar"></span>
-      <span class="icon-bar"></span>
-      <span class="icon-bar"></span>
-    </button>
-    <div id="navbar-menu" aria-labelledby="navbar-toggle">
-      <ul class="navbar-links">
-        <li class="navbar-item"><a class="navbar-link" href='https://github.com/RP6conrad/ESP-GPS-Logger' target='_blank'>Github</a></li>
-        <li class="navbar-item"><a class="navbar-link" href="/gpstc">GPSTC</a></li>
-        <li class="navbar-item"><a class="navbar-link" href="/">Files</a></li>
-        <li class="navbar-item"><a class="navbar-link" href="/archive_file">Archive Files</a></li>
-        <li class="navbar-item"><a class="navbar-link" href="/archive_list">Archive List</a></li>
-        <li class="navbar-item"><a class="navbar-link" href="/upload">Upload</a></li>
-        <li class="navbar-item"><a class="navbar-link" href="/config">Configuration</a></li>
-        <li class="navbar-item"><a class="navbar-link" href="/firmware">Firmware</a></li>
-      </ul>
-    </div>
-  </nav>
-</header>
-<script>
-    const navbarToggle = navbar.querySelector("#navbar-toggle"),
-        navbarMenu = document.querySelector("#navbar-menu"),
-        navbarLinksContainer = navbarMenu.querySelector(".navbar-links");
-    let isNavbarExpanded = "true" === navbarToggle.getAttribute("aria-expanded");
-    const toggleNavbarVisibility = () => {
-        (isNavbarExpanded = !isNavbarExpanded), navbarToggle.setAttribute("aria-expanded", isNavbarExpanded);
-    };
-    navbarToggle.addEventListener("click", toggleNavbarVisibility), navbarLinksContainer.addEventListener("click", (a) => a.stopPropagation()), navbarMenu.addEventListener("click", toggleNavbarVisibility);
-
-    function confirmdelete() {
-        return !0 == confirm("Want to delete?");
-    }
-    // File table sorting (issue #13) : newest files first after loading, click on the column
-    // header "Name", "Size" or "Timestamp" to sort by it, click again to reverse the order.
-    // Works on every page with the file table (Files, Archive Files, Archive List), the check
-    // on the "Timestamp" header skips the config table.
-    var sortCol = 2, sortDesc = true;
-    window.addEventListener('DOMContentLoaded', function () {
-      var table = document.getElementById("esplogger");
-      if (!table) return;
-      var ths = table.getElementsByTagName("TH");
-      if (ths.length < 3 || ths[2].textContent.indexOf("Timestamp") < 0) return;
-      for (let c = 0; c < 3; c++) {
-        ths[c].setAttribute("data-label", ths[c].textContent);
-        ths[c].style.cursor = "pointer";
-        ths[c].title = "Click to sort";
-        ths[c].addEventListener("click", function () {
-          sortDesc = (sortCol == c) ? !sortDesc : (c != 0);  //new column : name A-Z, size/date largest first
-          sortCol = c;
-          sortTable();
-        });
-      }
+)=====";
+const char app_css[] PROGMEM = R"=====(:root{color-scheme:light dark;--bg:#eef2f6;--card:#fff;--ink:#16212d;--muted:#66717e;--line:#dde3ea;--acc:#0a7cc2;--acc2:#0fa3a3;--bad:#c94848;--top:#fff;--top-ink:#16212d;--chip:#eef2f6;--wind:#0fa3a3;--r:14px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e141b;--card:#18212b;--ink:#e6edf3;--muted:#93a1b0;--line:#2a3643;--acc:#3aa7ef;--acc2:#33c2c2;--bad:#e06666;--top:linear-gradient(120deg,#0b2540,#11507c);--top-ink:#fff;--chip:#ffffff1f;--wind:#7fe0e0}}
+:root[data-theme=dark]{--bg:#0e141b;--card:#18212b;--ink:#e6edf3;--muted:#93a1b0;--line:#2a3643;--acc:#3aa7ef;--acc2:#33c2c2;--bad:#e06666;--top:linear-gradient(120deg,#0b2540,#11507c);--top-ink:#fff;--chip:#ffffff1f;--wind:#7fe0e0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+a{color:var(--acc)}
+h1,h2,h3{margin:.6em 0 .4em;line-height:1.25}h3{font-size:1.1rem}
+.container{max-width:1100px;margin:0 auto;padding:0 16px}
+#top{background:var(--top);color:var(--top-ink);border-bottom:1px solid var(--line)}
+#top .container{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-width:0}
+.brand .tile{width:40px;height:40px;flex:none;background:#fff;border-radius:10px;padding:3px;border:1px solid var(--line)}
+.brand .tile svg{width:100%;height:100%;display:block;fill:#000}
+.brand b{display:block;font-size:1.05rem;letter-spacing:.2px}.brand small{display:block;opacity:.7;font-size:.78rem}
+.gear{display:flex;gap:6px;margin-right:auto}
+.gear img{height:30px;max-width:70px;background:#fff;border-radius:8px;padding:3px 5px;object-fit:contain;border:1px solid var(--line)}
+.chips{display:flex;gap:4px}
+.chip{display:flex;align-items:center;gap:4px;background:var(--chip);border-radius:999px;padding:3px 9px;font-size:.82rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip svg{width:16px;height:16px;fill:currentColor;flex:none}
+.chip .off{opacity:.35}#c-sd,#c-bat{cursor:pointer;user-select:none}
+#wx{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;padding:7px 12px;font-size:.85rem;background:var(--top);color:var(--top-ink);border-top:1px solid var(--line);box-shadow:0 -2px 8px #0000001a}
+#wx .arrow{width:18px;height:18px;fill:var(--wind);transition:transform .4s}
+#wx b{font-size:.98rem}#wx small{opacity:.75}
+body{padding-bottom:96px}
+@media(max-width:420px){.chips{justify-content:space-between}}
+@media(max-width:560px){.chips{width:100%}.gear{margin:0 0 0 auto}.gear img{height:28px}}
+nav{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav .container{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:6px;padding-bottom:6px}
+nav a{flex:none;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:999px;font-size:.92rem}
+@media(max-width:520px){nav .container{gap:0;padding-left:8px;padding-right:8px;justify-content:space-between}nav a{padding:5px 6px;font-size:.78rem}nav a.on{font-size:.88rem;padding:5px 10px}}
+nav a:hover{background:var(--bg);color:var(--ink)}nav a.on{background:var(--acc);color:#fff}
+main{padding:14px 0 40px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:.9rem}.kv span:nth-child(odd){color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:0 1px 3px #0000000d}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 9px;max-width:100%}
+input[type=checkbox],input[type=radio]{width:auto}
+.button,.btn,button,input[type=submit]{background:var(--acc);color:#fff;border:0;border-radius:999px;padding:6px 16px;font:inherit;font-size:.9rem;cursor:pointer;text-decoration:none;display:inline-block;margin:2px}
+.button:hover,.btn:hover,input[type=submit]:hover{filter:brightness(1.1)}
+.button_del{background:transparent;color:var(--bad);border:1px solid var(--bad);border-radius:999px;padding:5px 14px;font:inherit;font-size:.9rem;cursor:pointer;margin:2px}
+.button_del:hover{background:var(--bad);color:#fff}
+.scroll{overflow-x:auto;border-radius:var(--r);border:1px solid var(--line);background:var(--card);margin:8px 0 16px}
+#esplogger{border-collapse:collapse;width:100%;font-size:.9rem}
+#esplogger td,#esplogger th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+#esplogger th{background:var(--acc);color:#fff;font-weight:600;position:sticky;top:0}
+@media(hover:hover){#esplogger tr:hover td{background:color-mix(in srgb,var(--acc) 7%,transparent)}}
+#esplogger form{display:inline}
+form.card,.fw{max-width:420px;margin:30px auto;text-align:center}
+#file-input{display:block;padding:12px;border:1px dashed var(--line);border-radius:10px;margin:12px 0;cursor:pointer}
+#prgbar{background:var(--bg);border-radius:10px;overflow:hidden}#bar{background:var(--acc2);width:0;height:10px}
+.files th,.files td:nth-child(2),.files td:nth-child(3){white-space:nowrap}.files td:first-child{word-break:break-word}
+@media(max-width:520px){.files tr:first-child{display:none}
+.files tr{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:9px 10px;border-bottom:1px solid var(--line)}
+.files td{border:0!important;padding:0!important}.files td:nth-child(1){grid-column:1/-1;word-break:break-all}
+.files td:nth-child(2),.files td:nth-child(3){color:var(--muted);font-size:.82rem;grid-row:2}.files td:nth-child(3){text-align:right}}
+.fhead{display:flex;align-items:center;gap:10px;margin:6px 0 4px}.fhead h3{margin:0}
+.fhead .nerd{border-color:var(--line);margin:0}.fhead .nerd svg{fill:var(--muted)}.fhead .nerd.on{background:var(--acc);border-color:var(--acc)}.fhead .nerd.on svg{fill:#fff}
+.selall{color:var(--muted);font-size:.9rem;cursor:pointer}
+label.f{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500}label.f input{width:18px;height:18px;flex:none;accent-color:var(--acc)}
+.badge{font-size:.72rem;background:var(--acc2);color:#fff;border-radius:6px;padding:0 6px;margin-left:4px}
+#actbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(6,minmax(0,104px));justify-content:center;gap:6px;padding:6px 10px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px #0000001f}
+#actbar button{margin:0;width:100%;padding:4px 4px;font-size:.78rem}#actbar button:disabled{opacity:.4;cursor:default;filter:none}
+#selcount{color:var(--muted);font-size:.88rem}#selcount+.selall{margin-left:10px}
+dialog#post{border:0;border-radius:14px;padding:16px;width:min(92vw,360px);background:var(--card);color:var(--ink);box-shadow:0 10px 40px #0005;margin:auto}dialog#post::backdrop{background:#0007}
+dialog#post button{display:block;width:100%;margin:8px 0 0}dialog#post small{display:block;color:var(--muted);margin-top:2px}
+.badge{white-space:nowrap}
+.ti{background:none;border:0;color:var(--acc);font-size:1rem;padding:0 4px;margin:0;cursor:pointer;line-height:1}
+dialog#info pre{white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;max-height:60vh;overflow:auto;background:var(--bg);padding:8px;border-radius:8px;margin-bottom:10px}
+.scroll.tall{overflow:auto;overscroll-behavior:contain}
+.cfg th:nth-child(3),.cfg td:nth-child(3){display:none}
+.cfg td.i:first-child{cursor:pointer;font-weight:600}.cfg td.i:first-child::after{content:" \24D8";color:var(--acc);font-weight:400}
+.cfg input[type=text],.cfg select{width:100%;max-width:26em}
+.nerd{background:transparent;border:1px solid #fff9;border-radius:8px;padding:2px 6px;margin:0 0 0 6px;vertical-align:middle;cursor:pointer}.nerd svg{width:16px;height:16px;fill:#fff;display:block}.nerd.on{background:#fff}.nerd.on svg{fill:var(--acc)}
+dialog#fdlg{border:0;border-radius:14px;padding:16px;width:min(92vw,320px);background:var(--card);color:var(--ink);box-shadow:0 10px 40px #0005;margin:auto}dialog#fdlg::backdrop{background:#0007}
+#fdlg .fl{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}#fdlg label{display:flex;gap:6px;align-items:center}
+#sortsel{font-size:.85rem;padding:3px 6px;margin-left:auto}#sortsel+#selcount{margin-left:8px}
+.kvt{width:100%;border-collapse:collapse;margin-bottom:10px}.kvt td{padding:5px 2px;border-bottom:1px solid var(--line)}.kvt td:first-child{color:var(--muted);padding-right:10px;white-space:nowrap}.kvt td:last-child{text-align:right;font-weight:600}
+.kvt.small{font-size:.85rem}.kvt.small td:last-child{font-weight:400}details summary{cursor:pointer;color:var(--acc);margin-bottom:6px}
+dialog#info{border:0;border-radius:14px;padding:18px 18px 14px;max-width:min(92vw,480px);background:var(--card);color:var(--ink);box-shadow:0 10px 40px #0005;margin:auto}dialog#info::backdrop{background:#0007}
+dialog#info h4{margin-bottom:6px}dialog#info p{margin-bottom:12px}
+.num td:not(:first-child){text-align:right}.sub{color:var(--muted)}
+.hide{display:none!important}
+#prog{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;z-index:8;width:min(92vw,420px);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #0003;font-size:.85rem}
+#prog-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
+.pbar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin-top:4px}.pbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.pbar.all i{background:var(--acc2)}.pbar i.run{animation:pr 1s linear infinite;background:linear-gradient(90deg,var(--bg),var(--acc),var(--bg));background-size:50% 100%}
+@keyframes pr{from{background-position:-50% 0}to{background-position:150% 0}}
+@media(max-width:520px){#actbar{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:6px 4px}#actbar button{font-size:.7rem;padding:4px 0;letter-spacing:-.1px}}
+.fhead{flex-wrap:nowrap}#sortsel{min-width:0;max-width:40vw}
+#theme{background:none;border:1px solid var(--line);border-radius:999px;width:32px;height:32px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;color:inherit;flex:none}#theme svg{width:18px;height:18px;fill:currentColor})=====";
+const char app_js[] PROGMEM = R"=====(var $=function(i){return document.getElementById(i)},P=location.pathname;
+// Day/night: automatic (follows the device), light or dark; remembered.
+var TI={auto:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2v14a7 7 0 0 1 0-14z',light:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 2.8l2.1 2.1-1.4 1.4-2.1-2.1zm13.4 13.4 2.1 2.1-1.4 1.4-2.1-2.1zM2.8 19.8l2.1-2.1 1.4 1.4-2.1 2.1zM16.2 6.3l2.1-2.1 1.4 1.4-2.1 2.1z',dark:'M14 2a10 10 0 1 0 8 15.9A8 8 0 0 1 14 2z'};
+function themeShow(){var t=document.documentElement.dataset.theme||'auto';$('theme-i').setAttribute('d',TI[t]);$('theme').title='Theme: '+(t=='auto'?'automatic (device)':t)+' - click to change'}
+$('theme').onclick=function(){var o=['auto','light','dark'],t=document.documentElement.dataset.theme||'auto';t=o[(o.indexOf(t)+1)%3];
+if(t=='auto'){delete document.documentElement.dataset.theme;try{localStorage.removeItem('theme')}catch(e){}}else{document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}}themeShow()};themeShow();
+document.querySelectorAll('nav a').forEach(function(a){if(a.getAttribute('href')==P)a.classList.add('on')});
+(function(){var n=document.querySelector('nav .container'),k='navx',x=null;try{x=sessionStorage.getItem(k)}catch(e){}
+if(x!==null)n.scrollLeft=+x;else{var a=n.querySelector('.on');if(a&&a.offsetLeft+a.offsetWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-16}
+n.addEventListener('scroll',function(){try{sessionStorage.setItem(k,n.scrollLeft)}catch(e){}})})();
+function chip(id,txt,dim,tip){var c=$(id),i=c.querySelector('svg');c.lastChild.textContent=txt;c.title=tip||'';if(i)i.classList.toggle('off',!!dim)}
+var S=null,M={sd:'h',bat:'pct'};
+try{M.sd=localStorage.getItem('m-sd')||'h';M.bat=localStorage.getItem('m-bat')||'pct'}catch(e){}
+function mb(kb){var m=kb/1024;return m>=1024?(m/1024).toFixed(1)+' GB':Math.round(m)+' MB'}
+function showSd(){var s=S;if(!s)return;if(!s.sd)return chip('c-sd','no SD',1);
+var h=s.storeH+' h',f=mb(s.freeKB);chip('c-sd',M.sd=='mb'?f:h,0,(M.sd=='mb'?h+' logtime':f+' free')+' \u00b7 click to switch')}
+function showBat(){var s=S;if(!s)return;var p=s.batPct+' %',v=s.bat.toFixed(2)+' V';chip('c-bat',M.bat=='v'?v:p,0,(M.bat=='v'?p:v)+' \u00b7 click to switch')}
+function flip(k,a,b,f){M[k]=M[k]==a?b:a;try{localStorage.setItem('m-'+k,M[k])}catch(e){}f()}
+window.addEventListener('DOMContentLoaded',function(){$('c-sd').onclick=function(){flip('sd','h','mb',showSd)};$('c-bat').onclick=function(){flip('bat','pct','v',showBat)}});
+function status(){fetch('/status.json').then(function(r){return r.json()}).then(function(s){S=s;
+$('dev').textContent=s.name||'ESP-GPS-Logger';$('fw').textContent=s.fw+' \u00b7 '+s.display+' \u00b7 '+s.unit;
+chip('c-time',s.time||'--:--',0,s.date);
+var g=$('c-sig');if(s.wifi){g.querySelector('use').setAttribute('href','#i-wifi');chip('c-sig',s.wifi.ap?'AP':s.wifi.rssi+' dBm',0,s.wifi.ssid+' \u00b7 '+s.wifi.ip)}
+else{chip('c-sig',s.gps.chip?s.gps.chip+' '+s.gps.sats:'no GPS',!s.gps.sats)}
+showSd();
+showBat();var h=13*Math.max(0,Math.min(100,s.batPct))/100;$('batfill').setAttribute('height',h.toFixed(1));$('batfill').setAttribute('y',(19.5-h).toFixed(1));
+}).catch(function(){})}
+status();setInterval(function(){if(!document.hidden)status()},15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)status()});
+function confirmdelete() {
+    return !0 == confirm("Want to delete?");
+}
+// File table sorting (issue #13) : newest files first after loading, click on the column
+// header "Name", "Size" or "Timestamp" to sort by it, click again to reverse the order.
+// Works on every page with the file table (Files, Archive Files, Archive List), the check
+// on the "Timestamp" header skips the config table.
+var sortCol = 2, sortDesc = true;
+window.addEventListener('DOMContentLoaded', function () {
+  var table = document.getElementById("esplogger");
+  if (!table) return;
+  var ths = table.getElementsByTagName("TH");
+  if (ths.length < 3 || ths[2].textContent.indexOf("Timestamp") < 0) return;
+  for (let c = 0; c < 3; c++) {
+    ths[c].setAttribute("data-label", ths[c].textContent);
+    ths[c].style.cursor = "pointer";
+    ths[c].title = "Click to sort";
+    ths[c].addEventListener("click", function () {
+      sortDesc = (sortCol == c) ? !sortDesc : (c != 0);  //new column : name A-Z, size/date largest first
+      sortCol = c;
       sortTable();
     });
-    function sortTable() {
-      var table = document.getElementById("esplogger");
-      var rows = Array.prototype.filter.call(table.rows, function (r) {
-        return r.cells.length > sortCol && r.cells[0].tagName == "TD";  //only data rows, not the header
-      });
-      if (!rows.length) return;
-      var body = rows[0].parentNode;
-      function key(r) {
-        var t = r.cells[sortCol].textContent.trim();
-        return (sortCol == 1) ? (parseFloat(t) || 0) : t.toLowerCase();  //size "1.234 MB" -> number
-      }
-      rows.sort(function (a, b) {
-        var x = key(a), y = key(b);
-        return (x < y ? -1 : (x > y ? 1 : 0)) * (sortDesc ? -1 : 1);
-      });
-      rows.forEach(function (r) { body.appendChild(r); });  //moves the rows, header row stays on top
-      var ths = table.getElementsByTagName("TH");
-      for (var c = 0; c < 3; c++) {
-        ths[c].textContent = ths[c].getAttribute("data-label") + (c == sortCol ? (sortDesc ? " ▼" : " ▲") : "");
-      }
-    }
-</script>
-<br><br><br>
-  )=====";
+  }
+  sortTable();
+});
+function sortTable() {
+  var table = document.getElementById("esplogger");
+  var rows = Array.prototype.filter.call(table.rows, function (r) {
+    return r.cells.length > sortCol && r.cells[0].tagName == "TD";  //only data rows, not the header
+  });
+  if (!rows.length) return;
+  var body = rows[0].parentNode;
+  function key(r) {
+    var t = r.cells[sortCol].textContent.trim();
+    return (sortCol == 1) ? (parseFloat(t) || 0) : t.toLowerCase();  //size "1.234 MB" -> number
+  }
+  rows.sort(function (a, b) {
+    var x = key(a), y = key(b);
+    return (x < y ? -1 : (x > y ? 1 : 0)) * (sortDesc ? -1 : 1);
+  });
+  rows.forEach(function (r) { body.appendChild(r); });  //moves the rows, header row stays on top
+  var ths = table.getElementsByTagName("TH");
+  for (var c = 0; c < 3; c++) {
+    ths[c].textContent = ths[c].getAttribute("data-label") + (c == sortCol ? (sortDesc ? " ▼" : " ▲") : "");
+  }
+}
+)=====";
 
 //Config Part
 const char html_config_header[] PROGMEM = R"=====(
 <FORM action='/configupload' method='post'>
-    <table id='esplogger'>
+    <table id='esplogger' class='cfg'>
         <tr>
-            <th>Name</th>
+            <th>Name <button type='button' id='toggleBtn' class='nerd' onclick='toggleMenu()' title='Show / hide the GPS nerd settings'><svg viewBox="0 0 24 24"><path d="M3 6h10v2H3zm14 0h4v2h-4zm-2-2h2v6h-2zM3 16h4v2H3zm8 0h10v2H11zm-2-2h2v6H9z"/></svg></button></th>
             <th>Value</th>
             <th>Info</th>
         </tr>
@@ -378,9 +243,6 @@ void Drop_down_menu(float config_item,float value,String drop_text,String& webpa
 //configfill the current config Info
 void html_config(String& webpage){
     // 1. De knop met een ID en een standaard groene achtergrondkleur
-  webpage += "<tr><td colspan='3'>\n";
-  webpage += "<button type='button' id='toggleBtn' onclick='toggleMenu()' style='background-color: #4CAF50; color: white; padding: 8px 16px; border: none; cursor: pointer;'>GPS Nerd settings !</button>\n";
-  webpage += "</td></tr>\n";
   //ssid1
   webpage += "<tr>\n<td>ssid</td><td>\n";
   webpage += "<input size='21' type='text' required name='ssid' value="+attr(config.ssid)+">\n";//input size 20->30 if SSID name exceeds input size, full name is not visible
@@ -719,21 +581,11 @@ void html_config(String& webpage){
   webpage += "<option value='no'>no</option>\n";
   webpage += "</select>\n</td><td>reboot: reboot after upload (new config will only load@boot)</td>\n</tr>\n";  
    // 3. De aangepaste JavaScript-functie die ook de knopkleur en tekst bijwerkt
-  webpage += "<script>\n";
-  webpage += "function toggleMenu() {\n";
-  webpage += "  var x = document.getElementById('extra_instellingen');\n";
-  webpage += "  var btn = document.getElementById('toggleBtn');\n";
-  webpage += "  if (x.style.display === 'none') {\n";
-  webpage += "    x.style.display = 'table-row-group';\n";
-  webpage += "    btn.style.backgroundColor = '#f44336';\n"; // Rood
-  webpage += "    btn.innerText = 'Hide GPS Nerd settings';\n";
-  webpage += "  } else {\n";
-  webpage += "    x.style.display = 'none';\n";
-  webpage += "    btn.style.backgroundColor = '#4CAF50';\n"; // Groen
-  webpage += "    btn.innerText = 'GPS Nerd settings';\n";
-  webpage += "  }\n";
-  webpage += "}\n";
-  webpage += "</script>\n";
+  // GPS nerd settings: toggle in the Name header, state kept in the browser.
+  webpage += F("<script>function toggleMenu(){var x=document.getElementById('extra_instellingen'),on=x.style.display=='none';"
+               "x.style.display=on?'table-row-group':'none';document.getElementById('toggleBtn').classList.toggle('on',on);"
+               "try{localStorage.setItem('nerd',on?'1':'0')}catch(e){}}"
+               "try{if(localStorage.getItem('nerd')=='1')toggleMenu()}catch(e){}</script>\n");
 }
 
  const char html_config_footer[] PROGMEM = R"=====(

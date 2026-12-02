@@ -1,0 +1,74 @@
+var $=function(i){return document.getElementById(i)},P=location.pathname;
+// Day/night: automatic (follows the device), light or dark; remembered.
+var TI={auto:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2v14a7 7 0 0 1 0-14z',light:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 2.8l2.1 2.1-1.4 1.4-2.1-2.1zm13.4 13.4 2.1 2.1-1.4 1.4-2.1-2.1zM2.8 19.8l2.1-2.1 1.4 1.4-2.1 2.1zM16.2 6.3l2.1-2.1 1.4 1.4-2.1 2.1z',dark:'M14 2a10 10 0 1 0 8 15.9A8 8 0 0 1 14 2z'};
+function themeShow(){var t=document.documentElement.dataset.theme||'auto';$('theme-i').setAttribute('d',TI[t]);$('theme').title='Theme: '+(t=='auto'?'automatic (device)':t)+' - click to change'}
+$('theme').onclick=function(){var o=['auto','light','dark'],t=document.documentElement.dataset.theme||'auto';t=o[(o.indexOf(t)+1)%3];
+if(t=='auto'){delete document.documentElement.dataset.theme;try{localStorage.removeItem('theme')}catch(e){}}else{document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}}themeShow()};themeShow();
+document.querySelectorAll('nav a').forEach(function(a){if(a.getAttribute('href')==P)a.classList.add('on')});
+(function(){var n=document.querySelector('nav .container'),k='navx',x=null;try{x=sessionStorage.getItem(k)}catch(e){}
+if(x!==null)n.scrollLeft=+x;else{var a=n.querySelector('.on');if(a&&a.offsetLeft+a.offsetWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-16}
+n.addEventListener('scroll',function(){try{sessionStorage.setItem(k,n.scrollLeft)}catch(e){}})})();
+function chip(id,txt,dim,tip){var c=$(id),i=c.querySelector('svg');c.lastChild.textContent=txt;c.title=tip||'';if(i)i.classList.toggle('off',!!dim)}
+var S=null,M={sd:'h',bat:'pct'};
+try{M.sd=localStorage.getItem('m-sd')||'h';M.bat=localStorage.getItem('m-bat')||'pct'}catch(e){}
+function mb(kb){var m=kb/1024;return m>=1024?(m/1024).toFixed(1)+' GB':Math.round(m)+' MB'}
+function showSd(){var s=S;if(!s)return;if(!s.sd)return chip('c-sd','no SD',1);
+var h=s.storeH+' h',f=mb(s.freeKB);chip('c-sd',M.sd=='mb'?f:h,0,(M.sd=='mb'?h+' logtime':f+' free')+' \u00b7 click to switch')}
+function showBat(){var s=S;if(!s)return;var p=s.batPct+' %',v=s.bat.toFixed(2)+' V';chip('c-bat',M.bat=='v'?v:p,0,(M.bat=='v'?p:v)+' \u00b7 click to switch')}
+function flip(k,a,b,f){M[k]=M[k]==a?b:a;try{localStorage.setItem('m-'+k,M[k])}catch(e){}f()}
+window.addEventListener('DOMContentLoaded',function(){$('c-sd').onclick=function(){flip('sd','h','mb',showSd)};$('c-bat').onclick=function(){flip('bat','pct','v',showBat)}});
+function status(){fetch('/status.json').then(function(r){return r.json()}).then(function(s){S=s;
+$('dev').textContent=s.name||'ESP-GPS-Logger';$('fw').textContent=s.fw+' \u00b7 '+s.display+' \u00b7 '+s.unit;
+chip('c-time',s.time||'--:--',0,s.date);
+var g=$('c-sig');if(s.wifi){g.querySelector('use').setAttribute('href','#i-wifi');chip('c-sig',s.wifi.ap?'AP':s.wifi.rssi+' dBm',0,s.wifi.ssid+' \u00b7 '+s.wifi.ip)}
+else{chip('c-sig',s.gps.chip?s.gps.chip+' '+s.gps.sats:'no GPS',!s.gps.sats)}
+showSd();
+showBat();var h=13*Math.max(0,Math.min(100,s.batPct))/100;$('batfill').setAttribute('height',h.toFixed(1));$('batfill').setAttribute('y',(19.5-h).toFixed(1));
+}).catch(function(){})}
+status();setInterval(function(){if(!document.hidden)status()},15000);document.addEventListener('visibilitychange',function(){if(!document.hidden)status()});
+function confirmdelete() {
+    return !0 == confirm("Want to delete?");
+}
+// File table sorting (issue #13) : newest files first after loading, click on the column
+// header "Name", "Size" or "Timestamp" to sort by it, click again to reverse the order.
+// Works on every page with the file table (Files, Archive Files, Archive List), the check
+// on the "Timestamp" header skips the config table.
+var sortCol = 2, sortDesc = true;
+window.addEventListener('DOMContentLoaded', function () {
+  var table = document.getElementById("esplogger");
+  if (!table) return;
+  var ths = table.getElementsByTagName("TH");
+  if (ths.length < 3 || ths[2].textContent.indexOf("Timestamp") < 0) return;
+  for (let c = 0; c < 3; c++) {
+    ths[c].setAttribute("data-label", ths[c].textContent);
+    ths[c].style.cursor = "pointer";
+    ths[c].title = "Click to sort";
+    ths[c].addEventListener("click", function () {
+      sortDesc = (sortCol == c) ? !sortDesc : (c != 0);  //new column : name A-Z, size/date largest first
+      sortCol = c;
+      sortTable();
+    });
+  }
+  sortTable();
+});
+function sortTable() {
+  var table = document.getElementById("esplogger");
+  var rows = Array.prototype.filter.call(table.rows, function (r) {
+    return r.cells.length > sortCol && r.cells[0].tagName == "TD";  //only data rows, not the header
+  });
+  if (!rows.length) return;
+  var body = rows[0].parentNode;
+  function key(r) {
+    var t = r.cells[sortCol].textContent.trim();
+    return (sortCol == 1) ? (parseFloat(t) || 0) : t.toLowerCase();  //size "1.234 MB" -> number
+  }
+  rows.sort(function (a, b) {
+    var x = key(a), y = key(b);
+    return (x < y ? -1 : (x > y ? 1 : 0)) * (sortDesc ? -1 : 1);
+  });
+  rows.forEach(function (r) { body.appendChild(r); });  //moves the rows, header row stays on top
+  var ths = table.getElementsByTagName("TH");
+  for (var c = 0; c < 3; c++) {
+    ths[c].textContent = ths[c].getAttribute("data-label") + (c == sortCol ? (sortDesc ? " ▼" : " ▲") : "");
+  }
+}

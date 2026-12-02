@@ -9,6 +9,7 @@ https://github.com/italocjs/ESP32_OTA_APMODE/blob/main/Main.cpp
 #include <LITTLEFS.h>
 #include "Definitions.h"
 #include "OTA_html.h"
+#include "favicon.h"
 #include <Preferences.h>
 #include "esp_ota_ops.h"
 //#include "ESP_functions.h"
@@ -24,25 +25,26 @@ WebServer server(80);
 //SD Card webinterface download section
 String webpage = "";  //String to save the html code
 String loginIndex = "";
-void append_page_header() {
-  webpage = html_header;
-}
-
-//Saves repeating many lines of code for HTML page footers
-void append_page_footer() {
-  webpage += F("</body></html>");
-}
-
-//SendHTML_Header
+// Every page: the header (about 17 KB) is streamed straight from flash, so it
+// never needs a copy in RAM (a 17-40 KB String fragmented the heap; the next
+// allocation, e.g. in the DNS server, then failed and the logger rebooted).
+// `webpage` only holds the page's own content.
 void SendHTML_Header() {
   server.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
   server.sendHeader("Pragma", "no-cache");
   server.sendHeader("Expires", "-1");
   server.setContentLength(CONTENT_LENGTH_UNKNOWN);
   server.send(200, "text/html", "");  //Empty content inhibits Content-length header so we have to close the socket ourselves.
-  append_page_header();
-  server.sendContent(webpage);
+  server.sendContent_P(html_header);
   webpage = "";
+}
+void append_page_header() {
+  SendHTML_Header();
+}
+
+//Saves repeating many lines of code for HTML page footers
+void append_page_footer() {
+  webpage += F("</main></body></html>");
 }
 
 //SendHTML_Content
@@ -422,15 +424,15 @@ void ReportCouldNotCreateFile(String target) {
 void File_Upload() {
   lastHttpMs = millis();  //a person on this page is here, for the soft AP grace
   append_page_header();
-  webpage += F("<FORM action='/fupload' method='post' enctype='multipart/form-data'>");
-  webpage += F("<div style='overflow-x:auto;'><table id='esplogger'>");
-  webpage += F("<tr><th>select File to Upload</th><th>Action</th></tr>");
-  webpage += F("<tr><td><input type='file' name='fupload' id = 'fupload' value=''></td><td>");
-  webpage += F("<button class='button' type='submit'>Upload File</button></td></tr>");
-  webpage += F("</table></div></FORM>");
+  webpage += F("<FORM class='card fw' action='/fupload' method='post' enctype='multipart/form-data'>");
+  webpage += F("<h3>Add a file to the logger</h3>");
+  webpage += F("<input type='file' name='fupload' id='fupload' value=''> ");
+  webpage += F("<button class='button' type='submit'>Upload File</button>");
+  webpage += F("</FORM>");
   webpage += F("<a href='/'>[Back]</a><br><br>");
   append_page_footer();
-  server.send(200, "text/html", webpage);
+  SendHTML_Content();
+  SendHTML_Stop();
 }
 
 //Handles the file upload a file to the SD
@@ -461,7 +463,6 @@ void handleFileUpload() {
       UploadFile.close();  //Close the file again
       Serial.print("Upload Size: ");
       Serial.println(uploadfile.totalSize);
-      webpage = "";
       append_page_header();
       webpage += F("<div style='overflow-x:auto;'><table id='esplogger'>");
       webpage += F("<tr><th>File was successfully uploaded</th></tr>");
@@ -471,7 +472,8 @@ void handleFileUpload() {
       webpage += file_size(uploadfile.totalSize/1024) + "</th></tr></table></div>";
       webpage += F("<a href='/'>[Back]</a><br><br>");
       append_page_footer();
-      server.send(200, "text/html", webpage);
+      SendHTML_Content();
+      SendHTML_Stop();
     } else {
       ReportCouldNotCreateFile("upload");
     }
@@ -482,11 +484,13 @@ void handleFileUpload() {
 void Config_TXT() {
   lastHttpMs = millis();  //a person on this page is here, for the soft AP grace
   append_page_header();
-  webpage += html_config_header;
+  server.sendContent_P(html_config_header);
   html_config(webpage);
-  webpage += html_config_footer;
+  SendHTML_Content();
+  server.sendContent_P(html_config_footer);
   append_page_footer();
-  server.send(200, "text/html", webpage);
+  SendHTML_Content();
+  SendHTML_Stop();
 }
 
 //Result page of the config upload, also used for all error cases (the browser always gets an answer)
@@ -789,6 +793,55 @@ const uint16_t OTA_CHECK_INTERVAL = 20000;  // ms
 uint32_t _lastOTACheck = 0;
 
 /* setup function */
+// Status for the header of the web pages (time, GPS, Wi-Fi, SD, battery), polled by app.js.
+const char* gpsChip(int longname);  // E_paper.cpp
+static void jsonText(String& j, const char* key, const char* value) {
+  j += "\""; j += key; j += "\":\"";
+  for (const char* p = value; *p; p++) {
+    if (*p == '"' || *p == '\\') { j += '\\'; j += *p; }
+    else if ((uint8_t)*p >= 0x20) j += *p;
+  }
+  j += "\",";
+}
+String statusJson() {
+  String j = "{";
+  j.reserve(400);
+  jsonText(j, "name", config.Sleep_info);
+  jsonText(j, "fw", SW_version);
+  jsonText(j, "display", E_paper_version);
+  jsonText(j, "unit", config.cal_speed > 3 ? "km/h" : "kn");
+  char t[8] = "", d[12] = "";
+  if (time(nullptr) > 1700000000) {  // clock set (NTP or GPS)
+    struct tm now;
+    time_t tt = time(nullptr);
+    localtime_r(&tt, &now);
+    snprintf(t, sizeof(t), "%02d:%02d", now.tm_hour, now.tm_min);
+    snprintf(d, sizeof(d), "%02d-%02d-%04d", now.tm_mday, now.tm_mon + 1, now.tm_year + 1900);
+  }
+  jsonText(j, "time", t);
+  jsonText(j, "date", d);
+  float bat_perc = 100 * (1 - (VOLTAGE_100 - RTC_voltage_bat) / (VOLTAGE_100 - VOLTAGE_0));
+  if (bat_perc > 100) bat_perc = 100;
+  if (bat_perc < 0) bat_perc = 0;
+  j += "\"bat\":" + String(RTC_voltage_bat, 2) + ",\"batPct\":" + String((int)(bat_perc + 0.5f));
+  const bool store = sdOK || LITTLEFS_OK;
+  const uint64_t freeKB = store ? Free_space() : 0;
+  j += ",\"sd\":" + String(store ? "true" : "false") + ",\"storeH\":" + String(store ? Logtime_left(freeKB) / 60 : 0) +
+       ",\"freeKB\":" + String((unsigned long)freeKB);
+  if (Wifi_on) {
+    j += ",\"wifi\":{\"ap\":" + String(SoftAP_connection ? "true" : "false") + ",\"rssi\":" + String(Wifi_rssi) + ",";
+    jsonText(j, "ssid", SoftAP_connection ? "ESP32AP" : actual_ssid.c_str());
+    jsonText(j, "ip", IP_adress.c_str());
+    j.remove(j.length() - 1);  // trailing comma
+    j += "}";
+  } else {
+    j += ",\"wifi\":null";
+  }
+  j += ",\"gps\":{\"chip\":\"" + String(ubxMessage.monVER.swVersion[0] ? gpsChip(0) : "") + "\",\"sats\":" +
+       String(ubxMessage.navPvt.numSV) + ",\"fix\":" + String(ubxMessage.navPvt.fixType) + "}}";
+  return j;
+}
+
 void OTA_setup(void) {
   //Wifi connection already started !!
   /*use mdns for host name resolution*/
@@ -812,6 +865,34 @@ void OTA_setup(void) {
     lastHttpMs = millis();  //a person on this page is here, for the soft AP grace
     server.sendHeader("Connection", "close");
     server.send(200, "text/html", serverIndex);
+  });
+  // Favicons (PNG, cached by the browser for a week).
+  auto icon = [](const uint8_t* data, size_t len) {
+    server.sendHeader("Cache-Control", "max-age=604800");
+    server.send_P(200, "image/png", (const char*)data, len);
+  };
+  // Style and script of all pages: cached by the browser and only sent again
+  // after a firmware update (ETag = build time; otherwise "304 Not Modified").
+  static const char* kHeaders[] = {"If-None-Match"};
+  server.collectHeaders(kHeaders, 1);
+  auto asset = [](const char* data, const char* type) {
+    static const char kTag[] = "\"" __DATE__ " " __TIME__ "\"";
+    server.sendHeader("ETag", kTag);
+    server.sendHeader("Cache-Control", "no-cache");
+    if (server.header("If-None-Match") == kTag) {
+      server.send(304, type, "");
+      return;
+    }
+    server.send_P(200, type, data);
+  };
+  server.on("/app.css", HTTP_GET, [asset]() { asset(app_css, "text/css"); });
+  server.on("/app.js", HTTP_GET, [asset]() { asset(app_js, "application/javascript"); });
+  server.on("/favicon.ico", HTTP_GET, [icon]() { icon(kFavicon32, kFavicon32_len); });
+  server.on("/favicon.png", HTTP_GET, [icon]() { icon(kFavicon32, kFavicon32_len); });
+  server.on("/esp-gps-icon-180.png", HTTP_GET, [icon]() { icon(kEspGpsIcon180, kEspGpsIcon180_len); });
+  server.on("/status.json", HTTP_GET, []() {  // header chips of the web pages
+    server.sendHeader("Cache-Control", "no-cache");
+    server.send(200, "application/json", statusJson());
   });
   //add webserver and fileupload part
   server.on("/", SD_directory);
