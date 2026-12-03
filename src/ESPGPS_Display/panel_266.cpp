@@ -1,5 +1,5 @@
 // LilyGo T5 2.66" (296 x 152): the 2.13" design scaled by about 1.18. Its
-// extra font sizes are listed in extras/fontgen/fonts.spec (set "266").
+// fonts are listed in fontgen/fonts.spec (set "266").
 #include "ui_panel.h"
 #include "ui_font_sets.h"
 

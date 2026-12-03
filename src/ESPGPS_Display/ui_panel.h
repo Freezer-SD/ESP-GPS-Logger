@@ -28,7 +28,7 @@ struct FontEntry {
   Family family;
 };
 
-// A list of fonts; generated from extras/fontgen/fonts.spec (font_sets.cpp).
+// A list of fonts; generated from fontgen/fonts.spec (font_sets.cpp).
 struct FontSet {
   const FontEntry* fonts;
   uint16_t count;
@@ -37,7 +37,7 @@ struct FontSet {
 struct Panel {
   const char* name;
   int16_t width, height;          // landscape (rotation 1)
-  const FontSet* extraFonts;      // fonts on top of the shared (2.13") set, or nullptr
+  const FontSet* fonts;           // all fonts of this resolution (fontgen/fonts.spec)
 };
 
 const Panel& panel213();  // reference
