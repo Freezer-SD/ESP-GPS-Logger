@@ -625,7 +625,7 @@ void Sleep_screen(int choice) {
   gFullRefreshDone = false;
   if (choice == 0) {
     Status st("Sleep", true);
-    st.set(0, true, "Distance: %.0f m", RTC_distance);
+    st.set(0, true, "Dist: %.0f", RTC_distance);  // km, as Jan shows it
     st.set(1, true, "AVG: %.2f", RTC_avg_10s);
     st.set(2, true, "2s: %.2f", RTC_max_2s);
     show(true, [&](Adafruit_GFX& g) { return st.draw(g); });
