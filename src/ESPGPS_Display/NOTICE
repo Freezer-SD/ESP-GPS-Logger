@@ -1,0 +1,27 @@
+ESPGPS_Display
+Copyright (c) 2026 ESP-GPS-Logger contributors
+Licensed under the MIT License, see LICENSE.
+
+Third-party material
+--------------------
+
+Fonts (fonts/*.h)
+  The fonts are bitmaps rasterized from these TrueType fonts:
+  - GNU FreeFont (FreeSans Bold, FreeSans, FreeMono Bold): SansBold*,
+    SansRegular*, MonoBold*. GNU General Public License v3 or later, with
+    the GNU FreeFont font exception: embedding the fonts in a document or
+    firmware image does not by itself make that work subject to the GPL.
+    https://www.gnu.org/software/freefont/
+  - DejaVu Sans Bold: WideBold*. Bitstream Vera Fonts license (DejaVu
+    changes are in the public domain).
+    https://dejavu-fonts.github.io/License.html
+
+Satellite icon (ui_assets_data.h, satelliteIcon15)
+  Taken from Fonts/BitmapSurfbuddies.h of ESP-GPS-Logger (MIT,
+  Copyright (c) 2022 RP6conrad).
+
+Related: GxEPD2 (../GxEPD2)
+  The e-paper driver next to this library is a partial copy of GxEPD2 1.6.9
+  by Jean-Marc Zingg, GNU General Public License v3, see ../GxEPD2/LICENSE.
+  ESPGPS_Display itself does not depend on GxEPD2: it draws on any
+  Adafruit_GFX target.
