@@ -68,6 +68,8 @@ struct Config {
   int field=1;//choice for first field in speed screen !!!
   int field_actual=1;//actual choice in speed screen
   int speed_large_font=1;//fonts on the first line are bigger, actual speed font is smaller
+  int speed_screen_time=0;//s between switching speed screens, 0 = only by magnet / button
+  int param_interval=2;//s between two alternating parameters of a large speed screen
   int dynamic_model=0;//choice for dynamic model "Sea",if 0 model "portable" is used !!
   float timezone=1;//choice for timedifference in hours with UTC, for Belgium 1 or 2 (summertime)
   bool timezone_DST=1;//auto switch to summertime (daylightsaving)
@@ -78,9 +80,9 @@ struct Config {
   //int GPIO12_screens_persist=54;//choice for stats field when gpio12 is activated (pull-up high, low = active) / for resave the config
   int Board_Logo=1;
   int Sail_Logo=1;
-  char stat_screen[22]="167";//which stat_screen you want to see ?
-  char gpio12_screen[10];//which stat_screen when gpio 12 toggles ?
-  char speed_screen[10];//which speed fields are selected ?
+  char stat_screen[65]="167";//which stat_screen you want to see ? (Screen_def.h: 9(500m)d ...)
+  char gpio12_screen[33];//which stat_screen when gpio 12 toggles ?
+  char speed_screen[65];//which speed fields are selected ? (Screen_def.h: 2(500m) ...)
   int screen_count=0;
   int gpio12_count=0;
   int speed_count=0;

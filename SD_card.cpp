@@ -1,3 +1,4 @@
+#include "Screen_def.h"
 #include <LITTLEFS.h>
 #include "ff.h"  //FatFs, for sdCheckFile
 #include "Definitions.h"
@@ -248,6 +249,8 @@ void loadConfiguration(const char *filename, const char *filename_backup, Config
  // config.M10_full_power = doc["M10_full_power"] | 0;
   config.field = doc["speed_field"] | 1;
   config.speed_large_font = doc["speed_large_font"] | 0;
+  config.speed_screen_time = doc["speed_screen_time"] | 0;  // 0: speed screens only by magnet / button
+  config.param_interval = doc["param_interval"] | 2;        // s between two alternating parameters
   config.bar_length = doc["bar_length"] | 1852;
   config.Stat_screens = doc["Stat_screens"] | 12;
   strlcpy(config.speed_screen,                      // <- destination
@@ -325,10 +328,11 @@ void loadConfiguration(const char *filename, const char *filename_backup, Config
   RTC_SLEEP_screen = config.sleep_off_screen % 10;
   RTC_OFF_screen = config.sleep_off_screen / 10 % 10;
   if (config.file_date_time == 0) config.logTXT = 1;  //because txt file is needed for generating new file count !!
-  config.screen_count= strlen(config.stat_screen)-1;
-  config.speed_count =strlen(config.speed_screen)-1;
-  config.gpio12_count =strlen(config.gpio12_screen)-1;
-  config.field_actual=config.speed_screen[0];
+  config.screen_count = parseScreens(config.stat_screen, statDefs, MAX_STAT_DEFS, true, '1') - 1;
+  config.speed_count = parseScreens(config.speed_screen, speedDefs, MAX_SPEED_DEFS, false, '1', config.speed_large_font) - 1;
+  config.gpio12_count = parseScreens(config.gpio12_screen, gpio12Defs, MAX_STAT_DEFS, true, '4') - 1;
+  activeSpeed = speedDefs[0];
+  config.field_actual = activeSpeed.code;
   TimeZone_env(config.timezone);//to set the correct posic TZ string
   p1={config.p1_lon,config.p1_lat};
   p2={config.p2_lon,config.p2_lat};
