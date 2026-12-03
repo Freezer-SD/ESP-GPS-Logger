@@ -317,6 +317,7 @@ double GPS_speed::Update_distance(int actual_run){
         time_sec[0]=tmstruct.tm_sec;
         this_run[0]=actual_run;//om berekening te checken
         avg_speed[0]=m_max_speed; 
+        if(speed_run) speed_run[actual_run%NR_OF_BAR]=m_max_speed;//bar graph
         m_Distance[0]=m_distance;
         nr_samples[0]=m_sample;
         message_nr[0]=nav_pvt_message;
@@ -343,6 +344,7 @@ double GPS_speed::Update_distance(int actual_run){
   else if(display_last_run<m_max_speed){
         display_last_run=m_max_speed;
         }     
+  if(speed_run && actual_run!=old_run) speed_run[actual_run%NR_OF_BAR]=0;//new run: empty bar (no value from 42 runs ago)
   old_run=actual_run;
   return m_max_speed;
 }
@@ -479,6 +481,7 @@ float Alfa_speed::Update_Alfa(GPS_speed M){
           time_sec[0]=tmstruct.tm_sec;
           this_run[0]=alfa_counter;//was alfa_count
           avg_speed[0]=alfa_speed_max; 
+          if(speed_run) speed_run[run_count%NR_OF_BAR]=alfa_speed_max;//bar graph
           message_nr[0]=nav_pvt_message;
           alfa_distance[0]=M.m_distance_alfa/config.sample_rate;
           }
@@ -495,6 +498,7 @@ float Alfa_speed::Update_Alfa(GPS_speed M){
       strcat(message,tekst); 
       strcat(message,"\n");    
       alfa_speed=0;alfa_speed_max=0;
+      if(speed_run) speed_run[run_count%NR_OF_BAR]=0;//new run: empty bar
       }
   old_run_count=run_count;    
   if(alfa_speed_max>avg_speed[9]) display_max_speed=alfa_speed_max;//update on the fly, dat klopt hier niet !!!

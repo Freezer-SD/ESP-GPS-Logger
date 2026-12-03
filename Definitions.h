@@ -81,6 +81,12 @@
 #define FORMAT_LITTLEFS_IF_FAILED true
 #define MAX_API_KEY_LENGTH 50
 #define AUTO_UPLOAD_SPEEDSURF
+// E-paper: one firmware (bin) per panel resolution, choose one:
+#define PANEL_RES_213          // 2.13" 250x122: BN, B74, B73, B72, B1 (type via "display" in config.txt / web page)
+//#define PANEL_RES_266        // 2.66" 296x152: BN266
+// One driver only, chosen here (DISPLAY_213_BN, _B74, _B73, _B72, _B1, see Display_select.h);
+// "display" in config.txt is then ignored. Required without AUTO_UPLOAD_SPEEDSURF (small partition).
+//#define SINGLE_PANEL DISPLAY_213_B74
 #define AP_GRACE_MS 30000        //soft AP: after a phone left, keep it up at least this long, so it can come back
 #define AP_HTTP_WINDOW_MS 45000  //soft AP: after a phone left, keep it up while a web request came within this time (an app pings every 15 s)
 #define WEB_SLEEP_DELAY 1500     //POST /sleep: time for the answer to reach the app before the logger turns off

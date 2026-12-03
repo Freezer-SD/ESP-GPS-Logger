@@ -11,6 +11,10 @@
 //
 // Library: https://github.com/ZinggJM/GxEPD2
 
+// ESP-GPS-Logger: only compiled when this bin has the panel (Display_select.h).
+#include "../../../Display_select.h"
+#if DISPLAY_HAS(DISPLAY_213_B74)
+
 #include "GxEPD2_213_B74.h"
 
 GxEPD2_213_B74::GxEPD2_213_B74(int16_t cs, int16_t dc, int16_t rst, int16_t busy) :
@@ -388,3 +392,5 @@ void GxEPD2_213_B74::_Update_Part()
   _waitWhileBusy("_Update_Part", partial_refresh_time);
   _power_is_on = true;
 }
+
+#endif  // DISPLAY_HAS(DISPLAY_213_B74)

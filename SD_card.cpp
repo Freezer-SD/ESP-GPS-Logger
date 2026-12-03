@@ -2,6 +2,7 @@
 #include <LITTLEFS.h>
 #include "ff.h"  //FatFs, for sdCheckFile
 #include "Definitions.h"
+#include "Display_select.h"
 #include "gpx.h"
 #include "sbp.h"
 #include "gpy.h"
@@ -251,6 +252,9 @@ void loadConfiguration(const char *filename, const char *filename_backup, Config
   config.speed_large_font = doc["speed_large_font"] | 0;
   config.speed_screen_time = doc["speed_screen_time"] | 0;  // 0: speed screens only by magnet / button
   config.param_interval = doc["param_interval"] | 2;        // s between two alternating parameters
+  config.display = doc["display"] | -1;  //e-paper type (2.13" bin), kept in NVS for the next start
+  if (displayTypeValid(config.display)) displaySetType(config.display);
+  else config.display = displayType();
   config.bar_length = doc["bar_length"] | 1852;
   config.Stat_screens = doc["Stat_screens"] | 12;
   strlcpy(config.speed_screen,                      // <- destination

@@ -13,11 +13,13 @@
 #include "definitions.h"
 #include <DNSServer.h>
 String IP_adress="0.0.0.0";
+//Software version: base + display type, e.g. "V 7.2iBN" (completed in Display_select.cpp)
 #ifdef AUTO_UPLOAD_SPEEDSURF
-const char SW_version[16]="V 7.2i";//Hier staat de software versie voor partitie 2MB !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+extern const char SW_version_base[] = "V 7.2i";//partition 2MB
 #else
-const char SW_version[16]="V 6.2i";//Hier staat de software versie voor partitie 1.2MB!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+extern const char SW_version_base[] = "V 6.2i";//partition 1.2MB
 #endif
+char SW_version[16] = "V 7.2i";
 //Crash rollback : the Arduino core has no bootloader rollback, so crashes are counted in RTC memory.
 //RTC_NOINIT survives a panic, watchdog or brownout reset, not a power off.
 #define CRASH_MAGIC 0xC0A5B10C
@@ -67,18 +69,7 @@ void crash_rollback_loop() {  //call from loop() : after 30 s without a crash th
   crash_info.crash_count = 0;
   if (crash_rolled_back_get()) crash_rolled_back_set(false);  //only write NVS when needed
 }
-#if defined(_GxGDEH0213B73_H_) 
-const char E_paper_version[16]="E-paper 213B73";
-#endif
-#if defined(_GxDEPG0213BN_H_) 
-const char E_paper_version[16]="E-paper 213BN";
-#endif
-#if defined(_GxGDEM0213B74_H_) 
-const char E_paper_version[16]="E-paper 213B74";
-#endif
-#if defined(_GxDEPG0266BN_H_) 
-const char E_paper_version[16]="E-paper 266BN";
-#endif
+// E_paper_version: set from the display type (Display_select.cpp)
 
 char Ublox_type[20]="Ublox unknown...";
 char TimeZone[64] ="GMT0";
@@ -242,13 +233,7 @@ Button_push Short_push19 (GO_TO_SLEEP_PULLDOWN,10,10,9,0);//
 Button_push Long_push19 (GO_TO_SLEEP_PULLDOWN,1700,10,9,0);//
 
 
-#if defined(_GxDEPG0266BN_H_) //only for screen BN266, Rolzz... !!!
-GxIO_Class io(SPI, /*CS=5*/ ELINK_SS, /*DC=*/ 19, /*RST=*/4);
-GxEPD_Class display(io, /*RST=*/4, /*BUSY=*/34);
-#else
-GxIO_Class io(SPI, /*CS=5*/ ELINK_SS, /*DC=*/ ELINK_DC, /*RST=*/ ELINK_RESET);
-GxEPD_Class display(io, /*RST=*/ ELINK_RESET, /*BUSY=*/ ELINK_BUSY);
-#endif
+// The display object is created for the chosen type in Display_select.cpp.
 
 SPIClass sdSPI(VSPI);//was VSPI
 
@@ -312,7 +297,7 @@ void print_wakeup_reason(){
                                     digitalWrite(12, HIGH);
                                     delay(50);
                                     Sleep_screen(RTC_SLEEP_screen);
-                                    display.powerDown();
+                                    epdPowerOff();
                                     delay(5000);//give the screen some time to go to sleep !!!
                                     RTC_old_voltage_bat=RTC_voltage_bat;
                                     }
@@ -321,7 +306,7 @@ void print_wakeup_reason(){
                                       digitalWrite(12, HIGH);
                                       delay(50);
                                       Boot_screen();
-                                      display.powerDown();
+                                      epdPowerOff();
                                       delay(5000);  //give the screen some time to go to sleep
                                       pinMode(GO_TO_SLEEP_GPIO,INPUT_PULLUP);
                                       esp_sleep_enable_ext0_wakeup(WAKE_UP_GPIO_NUM,0);
@@ -388,7 +373,7 @@ void go_to_sleep(uint64_t sleep_time,bool refresh_screen){
     delay(1000);
     Sleep_screen(RTC_SLEEP_screen);//sometimes bad sleepscreen with V2.4
     delay(1000);
-    display.powerDown();
+    epdPowerOff();
     delay(5000);//give the E-paper some time to go to sleep.....
     }
   if(T5_version==T5_VERSION_V2_4) {   //only for T5 V2.4 board !!
@@ -690,7 +675,7 @@ boolean Button_push::Button_pushed(void) {
 }
 void Search_for_wifi(void) {
   while ((WiFi.status() != WL_CONNECTED)&(SoftAP_connection==false)){  
-    if(Short_push39.Button_pushed()|Short_push19.Button_pushed()){ap_mode=true;esp_task_wdt_reset();break;}
+    if(Short_push39.Button_pushed()|(!displayIs266()&&Short_push19.Button_pushed())){ap_mode=true;esp_task_wdt_reset();break;}
     Update_bat();        
     if(ap_mode==false)Update_screen(WIFI_STATION);
     else Update_screen(WIFI_SOFT_AP);

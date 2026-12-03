@@ -1,13 +1,18 @@
-# GxEPD2 (deelkopie)
+# GxEPD2 (partial copy)
 
-Kopie van GxEPD2 1.6.9 van Jean-Marc Zingg (GPL-3.0, zie LICENSE):
-alleen de bestanden voor de schermen die deze firmware ondersteunt.
+Copy of GxEPD2 1.6.9 by Jean-Marc Zingg (GPL-3.0, see LICENSE): only the
+files for the panels this firmware supports.
 
-Waarom: Arduino linkt elk .cpp-bestand van een bibliotheek mee. De ongebruikte
-drivers kostten samen ongeveer 79 kB flash.
+Why: Arduino links every .cpp file of a library. The unused drivers cost
+about 79 kB of flash together.
 
-Aangepast: alleen drie #include <...> naar #include "..." (GxEPD2_GFX.h en
-GxEPD2_EPD.h), zodat de geinstalleerde bibliotheek niet wordt meegenomen.
+Changes:
+- three `#include <...>` changed to `#include "..."` (GxEPD2_GFX.h and
+  GxEPD2_EPD.h), so the installed library is not used;
+- each driver in epd/*.cpp is wrapped in `#if DISPLAY_HAS(...)` (see
+  Display_select.h in the sketch folder), so a bin only contains the drivers
+  of its panel resolution (PANEL_RES_213 / PANEL_RES_266 / SINGLE_PANEL in
+  Definitions.h).
 
-Een scherm toevoegen: kopieer epd/GxEPD2_xxx.h en .cpp uit de bibliotheek naar
-epd/ en voeg het type toe in Display_select.
+Adding a panel: copy epd/GxEPD2_xxx.h and .cpp from the library to epd/, wrap
+the .cpp in the same `#if`, and add the type in Display_select.h/.cpp.

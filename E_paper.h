@@ -1,61 +1,14 @@
 #ifndef E_PAPER_H
 #define E_PAPER_H
-#include <GxEPD.h>
 #include "Ublox.h"
 #include "GPS_data.h"
 #include "track_speed.h"
-//! There are four versions of the 2.13 screen,
-//  if you are not sure which version, please test each one,
-//  if it is successful then it belongs to the model of the file name
-// The 2.66 screen has other SPI pins, and more pixels. Partof the pixels are now unused.
-//#include <GxDEPG0213BN/GxDEPG0213BN.h>  //Huidige schermen, 212*104
-//#include <GxGDEH0213B73/GxGDEH0213B73.h>  //Eerste schermen, 212*104
-#include <GxGDEM0213B74/GxGDEM0213B74.h> // 2.13", 212*104 
-//#include <GxDEPG0266BN/GxDEPG0266BN.h>  //2.66 screen for rollz...
-//#include <GxGDEW0213M21/GxGDEW0213M21.h>  //nog een andere versie, resolutie NIET OK vanwege resolutie !!!
-//#include <GxGDEP015OC1/GxGDEP015OC1.h>    //  GDEH015OC1 1.54" screen for Jeff Turner !!!
-
-/* https://oleddisplay.squix.ch/#/home font-converter online, used for 48pt font !!
-Canvas size(s):   48 x 48                                
-Background color: White 
-Brightness / alpha threshold: zelf instelllen zodat het voorbeeld er het mooiste uitziet in de preview eronder
-Scaling: scale to fit, keeping proportions
-Center: horizontally & vertically
-Flip: horizontally 
-*/
-// https://tchapi.github.io/Adafruit-GFX-Font-Customiser/ used for extracting only needed digits and decimal point !!
-// FreeFonts from Adafruit_GFX
-//https://forum.arduino.cc/t/adding-glyphs-to-adafruit-gfx-builtin-font/689424/10  info about symbol distances in font files
-
-#include "Fonts/FreeMonoBold8pt7b.h"//gebruikt
-#include "Fonts/FreeMonoBold9pt7b.h"//gebruikt
-#include "Fonts/FreeMonoBold12pt7b.h"//gebruikt
-#include "Fonts/FreeSansBold6pt7b.h"//gebruikt
-#include "Fonts/FreeSansBold9pt7b.h"//gebruikt
-#include "Fonts/FreeSansBold12pt7b.h"//gebruikt
-//#include "Fonts/Open_Sans_Bold_17.h"
-#include "Fonts/Open_Sans_Bold_33.h"
-
-#include "Fonts/FreeSansBold18pt7b.h"//gebruikt
-#include "Fonts/FreeSansBold24pt7b.h"//
-#include "Fonts/FreeSansBold30pt7b.h"//gebruikt
-#include "Fonts/FreeSansBold67pt7b.h"//gebruikt
-#include "Fonts/FreeSansBold67pt7b_nr.h"//gebruikt
-#include "Fonts/FreeSansBold75pt7b_nr.h"//gebruikt
-#include "Fonts/SansSerif_bold_46_nr.h"//bijgevoegd in lib
-#include "Fonts/SansSerif_bold_40_nr.h"//bijgevoegd in lib
-#include "Fonts/SansSerif_bold_96_nr.h"//bijgevoegd in lib
-#include "Fonts/Sea_Dog_2001_Italic9pt7b.h"//simon
-#include "Fonts/Sea_Dog_2001_Italic12pt7b.h"//simon
-#include "Fonts/Sea_Dog_2001_Italic16pt7b.h"//simon
-#include "Fonts/SF_Distant_Galaxy7pt7b.h"//surfbuddies
-#include "Fonts/SF_Distant_Galaxy9pt7b.h"//surfbuddies
-#include "Fonts/SF_Distant_Galaxy12pt7b.h"//surfbuddies
-#include "Fonts/SF_Distant_Galaxy16pt7b.h"//surfbuddies
-#include "Fonts/SPINC___12pt7b.h"//buddies on boards
-#include "Fonts/BitmapSurfbuddies.h"
-#include <GxIO/GxIO_SPI/GxIO_SPI.h>
-#include <GxIO/GxIO.h>
+#include "Display_select.h"
+// Screens are drawn by the ESPGPS_Display library (rows/columns templates,
+// fonts chosen per panel); the display type: see Display_select.h.
+#include "src/ESPGPS_Display/ESPGPS_Display.h"
+#include "Fonts/SF_Distant_Galaxy9pt7b.h"//surfbuddies, sleep text
+#include "Fonts/BitmapSurfbuddies.h"      //logos
 
 #define ELINK_SS 5
 #define ELINK_BUSY 4
@@ -113,7 +66,6 @@ Flip: horizontally
 #define GPS_INIT_SCREEN 16
 
 
-extern GxEPD_Class display;
 extern int sdTrouble,gps_speed,S10_previous_run;
 extern int wifi_search;
 extern int start_logging_millis;
@@ -124,6 +76,7 @@ extern bool GPS_Signal_OK;
 extern bool Shut_down_Save_session;
 extern bool auto_upload_time_out;
 extern volatile bool isUploading;
+extern volatile size_t uploadBytes;
 extern bool upload_OK;
 extern bool upload_file_rejected;
 extern bool apiKeyValid;
@@ -134,8 +87,8 @@ extern int bootCount,run_count,stat_count,GPIO12_screen;
 extern int ftpStatus;
 extern String IP_adress;
 extern String actual_ssid;
-extern const char E_paper_version[16];
-extern const char SW_version[16];
+extern char E_paper_version[16];
+extern char SW_version[16];
 extern UBXMessage ubxMessage;
 extern int freeSpace;
 extern int RTC_screen_orientation;

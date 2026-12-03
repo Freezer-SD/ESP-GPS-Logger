@@ -30,6 +30,10 @@
 #include <LittleFS.h>
 #include "track_speed.h"
 #include "ESP_functions.h"
+// 2.66" screen: GPIO19 is the DC line of the display, not a button
+#define BTN19_LONG()       (!displayIs266() && Long_push19.Button_pushed())
+#define BTN19_SHORT()      (!displayIs266() && Short_push19.Button_pushed())
+#define BTN19_LONGPULSE    (!displayIs266() && Short_push19.long_pulse)
 #include <Preferences.h>
 
 
@@ -215,7 +219,7 @@ void setup() {
   Serial.print("RTC_calibration_bat = ");
   Serial.println(RTC_calibration_bat);
   //Short_push12.begin(12,1); //gpio12 now as output for screen V2.4
-  Short_push19.begin(19,0);
+  if (!displayIs266()) Short_push19.begin(19,0);
   Short_push39.begin(39,1);
   // 1. Voer hier je Google Maps coördinaten in van jouw windsurf speed-strip
   poort1 = { config.p1_lat, config.p1_lon }; 
@@ -313,7 +317,7 @@ void setup() {
   xTaskCreatePinnedToCore(  
                     taskOne,          /* Task function. */
                     "TaskOne",        /* String with name of task. */
-                    10000,            /* Stack size in bytes. */
+                    12288,            /* Stack size in bytes (was 10000; the screen layout needs more). */
                     NULL,             /* Parameter passed as input of the task */
                     1,                /* Priority of the task, 2 has higher priority then 1 ! */
                     &t1,  //&t1,
@@ -323,7 +327,7 @@ void setup() {
   xTaskCreatePinnedToCore( 
                     taskTwo,          /* Task function. */
                     "TaskTwo",        /* String with name of task. */
-                    10000,            /* Stack size in bytes was 10000, but stack overflow on task 2 ?????? now 20000. */
+                    14336,            /* Stack size in bytes (was 10000; Sleep_screen overflowed it). */
                     NULL,             /* Parameter passed as input of the task */
                     1,                /* Priority of the task. */
                     &t2,//&t2,
@@ -378,7 +382,7 @@ void taskOne( void * parameter )
    if (GPIO12_screen>config.gpio12_count)GPIO12_screen=0;
    if (Long_push12.Button_pushed()){ s10.Reset_stats(); s2.Reset_stats();a500.Reset_stats();} //resetten stats   
    #endif
-    if(Long_push39.Button_pushed()|Long_push19.Button_pushed()) {
+    if(Long_push39.Button_pushed()|BTN19_LONG()) {
       sleep_mode=true;
       Serial.println("task one delete");vTaskDelete(NULL);
       }//to prevent gps boot in task one....
@@ -387,7 +391,7 @@ void taskOne( void * parameter )
       Serial.println("sleep from web, task one delete");vTaskDelete(NULL);
       }
     static int actual_speed_field=0;  
-    if (Short_push39.Button_pushed()|Short_push19.Button_pushed()){  
+    if (Short_push39.Button_pushed()|BTN19_SHORT()){  
       if(config.Stat_screens_time==0)stat_count++;
       else actual_speed_field++;
       }
@@ -395,7 +399,7 @@ void taskOne( void * parameter )
     if (stat_count>config.screen_count)stat_count=0;
     activeSpeed=speedDefs[actual_speed_field];
     config.field_actual=activeSpeed.code;
-    Field_choice=((Short_push39.long_pulse|Short_push19.long_pulse)&(config.Stat_screens_time!=0));//10s wachttijd voor menu field keuze....
+    Field_choice=((Short_push39.long_pulse|BTN19_LONGPULSE)&(config.Stat_screens_time!=0));//10s wachttijd voor menu field keuze....
    // SoftAP: once a phone has left, keep the AP and the web server up only while web
    // requests keep coming (an app pings every 15 s, a browser loads pages), so a phone
    // can come back without a magnet restart. A phone that joins again by itself

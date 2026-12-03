@@ -516,6 +516,16 @@ void html_config(String& webpage){
   
   // 2. Het uitklapbare gedeelte (start ingeklapt)
   webpage += "<tbody id='extra_instellingen' style='display:none;'>\n";
+#ifndef FIXED_DISPLAY_TYPE  //2.13" bin: all 2.13" types, choose here
+  //display
+  webpage += "<tr><td>display</td><td>\n<select id='display' name='display'>\n";
+  Drop_down_menu(config.display,DISPLAY_213_BN,"2.13 inch BN (DEPG0213BN)",webpage);
+  Drop_down_menu(config.display,DISPLAY_213_B74,"2.13 inch B74 (GDEM0213B74)",webpage);
+  Drop_down_menu(config.display,DISPLAY_213_B73,"2.13 inch B73 (GDEH0213B73)",webpage);
+  Drop_down_menu(config.display,DISPLAY_213_B72,"2.13 inch B72 (GDE0213B72)",webpage);
+  Drop_down_menu(config.display,DISPLAY_213_B1,"2.13 inch B1 (GDE0213B1, oldest T5)",webpage);
+  webpage += "</select>\n</td><td>display: the e-paper type of your logger (printed on the flex cable of the screen). Used from the next screen update and remembered at the next start. A wrong type gives an empty or garbled screen; the logger keeps working, choose another type here.</td>\n</tr>\n";
+#endif
   //cal_bat
   webpage += "<tr>\n<td>cal_bat</td><td>\n";
   webpage += "<input size='4' type='number' required name='cal_bat' min='1.6' max='1.89' value="+String(RTC_calibration_bat)+" step='0.01'>\n";
