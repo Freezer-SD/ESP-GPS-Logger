@@ -206,9 +206,7 @@ void ensureLadder() {
   const Panel* p = &panel();
   if (gLadderPanel == p) return;
   gLadderCount = 0;
-  for (uint16_t i = 0; i < fontsets::kShared.count; i++) addFont(fontsets::kShared.fonts[i]);
-  if (p->extraFonts)
-    for (uint16_t i = 0; i < p->extraFonts->count; i++) addFont(p->extraFonts->fonts[i]);
+  for (uint16_t i = 0; i < p->fonts->count; i++) addFont(p->fonts->fonts[i]);
   gLadderPanel = p;
 }
 

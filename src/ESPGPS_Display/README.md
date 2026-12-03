@@ -16,7 +16,7 @@ Three layers, strictly separated:
 |---|---|---|
 | **Content** | what a screen shows: texts and values, no coordinates or fonts | `ui_content.h` + your own screen definitions |
 | **Templates** | the layout in rows and columns, designed once on the 2.13" | `tpl_runtime.cpp`, `tpl_speed.cpp`, `tpl_stats.cpp` |
-| **Panel** | only name, resolution and any extra font sizes | `panel_213.cpp`, `panel_266.cpp` |
+| **Panel** | only name, resolution and font set | `panel_213.cpp`, `panel_266.cpp` |
 
 ```cpp
 #include "src/ESPGPS_Display/ESPGPS_Display.h"
@@ -68,13 +68,13 @@ t.render(gfx, "example");
 
 ## Fonts
 
-All fonts are made by the font generator of the standalone library, rasterized directly in pixels (no hinting), and are named after
+All fonts are made by `fontgen/generate_fonts.py`, rasterized directly in pixels (no hinting), and are named after
 their **digit height in pixels**, the size the templates select on:
 
 | Family | Typeface | Use | Example |
 |---|---|---|---|
-| `bold` | FreeSans Bold | all text; large digits; "MISS" | `SansBold13`, `SansBoldDigits120`, `SansBoldCaps70` |
-| `regular` | FreeSans | normal status lines | `SansRegular11` |
+| `bold` | FreeSans Bold | all text; large digits; "MISS" | `SansBold13`, `SansBoldDigits120` |
+| `regular` | FreeSans | normal status lines | `SansRegular7` |
 | `mono` | FreeMono Bold | labels on the dashboard | `MonoBold14` |
 | `wide` | DejaVu Sans Bold | speed below the parameters, decimal ".8" | `WideBoldDigits73` |
 
@@ -83,11 +83,22 @@ Character set per font: `text` (ASCII 0x20–0x7E, so including `@`), `digits`
 automatically picks the largest size that has it. The maximum digit height is
 127 px (a limit of the Adafruit GFX font format).
 
-`font_sets.cpp` holds the font sets:
+`fontgen/fonts.spec` defines the fonts: **one complete set per resolution**
+(`213` = 250×122, `266` = 296×152; later also smaller panels). A firmware
+build links only the set of its own panel, so a 2.13" bin holds no 2.66"
+fonts and vice versa.
 
-* **`kShared`**: the fonts of the 2.13" design (24). Every panel can use them.
-* **`k266`** (and later other names): the extra sizes of one panel (now 6).
-  Only the set of the selected panel is linked.
+Each set holds only the sizes its panel actually uses. This was determined
+with the PC renderer of the standalone library ("usage"): all 104 screens at
+several speeds (2 and 3 digits, km/h and knots). A size no screen picks is
+left out; a text that would still pick it gets the next smaller size.
+
+After a change in `fonts.spec`:
+
+```sh
+python3 fontgen/generate_fonts.py              # Python 3 + Pillow, FreeFont and DejaVu TTFs
+python3 fontgen/generate_fonts.py --sets-only  # only the sets/headers; the fonts are already in fonts/
+```
 
 ## Templates and screens
 
@@ -111,10 +122,12 @@ ESP32.
 
 ## Adding a new panel
 
-1. Make `panel_xxx.cpp` (a copy of `panel_266.cpp`) with name and resolution,
-   and put the declaration `const Panel& panelxxx();` in `ui_panel.h`.
-2. Find the font sizes the panel lacks with the PC renderer of the standalone
-   library, add them as an extra set, generate the fonts and put
-   `&fontsets::kxxx` in the panel profile.
-3. Check all screens with the PC renderer and on the real display.
+1. Make `panel_xxx.cpp` (a copy of `panel_266.cpp`) with name, resolution and
+   `&fontsets::kxxx`, and put the declaration `const Panel& panelxxx();` in
+   `ui_panel.h`.
+2. Give the resolution its own set in `fontgen/fonts.spec` (start from a copy
+   of the closest set) and generate the fonts.
+3. Check with the PC renderer of the standalone library which sizes the panel
+   actually uses ("usage") and that all screens fit; remove unused sizes from
+   the set.
 
