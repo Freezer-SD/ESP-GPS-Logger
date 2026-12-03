@@ -526,6 +526,15 @@ void html_config(String& webpage){
   Drop_down_menu(config.display,DISPLAY_213_B1,"2.13 inch B1 (GDE0213B1, oldest T5)",webpage);
   webpage += "</select>\n</td><td>display: the e-paper type of your logger (printed on the flex cable of the screen). Used from the next screen update and remembered at the next start. A wrong type gives an empty or garbled screen; the logger keeps working, choose another type here.</td>\n</tr>\n";
 #endif
+  //footer_battery, footer_storage
+  webpage += "<tr><td>footer_battery</td><td>\n<select id='footer_battery' name='footer_battery'>\n";
+  Drop_down_menu(config.footer_battery,0,"Percentage (100%)",webpage);
+  Drop_down_menu(config.footer_battery,1,"Voltage (4.1V)",webpage);
+  webpage += "</select>\n</td><td>footer_battery: battery in the footer of the screens as a percentage (default) or as voltage.</td>\n</tr>\n";
+  webpage += "<tr><td>footer_storage</td><td>\n<select id='footer_storage' name='footer_storage'>\n";
+  Drop_down_menu(config.footer_storage,0,"Hours of logging left (24h)",webpage);
+  Drop_down_menu(config.footer_storage,1,"Free space (29.3GB)",webpage);
+  webpage += "</select>\n</td><td>footer_storage: storage in the footer of the screens as hours of logging left (default) or as free space (999kB, 123MB, 1.84GB, 29.3GB, 128GB).</td>\n</tr>\n";
   //cal_bat
   webpage += "<tr>\n<td>cal_bat</td><td>\n";
   webpage += "<input size='4' type='number' required name='cal_bat' min='1.6' max='1.89' value="+String(RTC_calibration_bat)+" step='0.01'>\n";
