@@ -105,7 +105,7 @@ const uint8_t sailLogo[] PROGMEM = {
 };
 
 
-// 15x15 satellite symbol from Fonts/BitmapSurfbuddies.h (ESP_Sat_15).
+// 15x15 satellite symbol, ESP_Sat_15 of the former Fonts/BitmapSurfbuddies.h.
 // Inverted polarity: a cleared bit is a black pixel.
 const uint8_t satelliteIcon15[] PROGMEM = {
   0xf1, 0xfe, 0xc3, 0xfe, 0xcf, 0xee, 0x91, 0xc6, 0xa7, 0x86, 0xa5, 0x06, 0xfc, 0x06, 0xfc, 0x06,

@@ -7,7 +7,20 @@ const uint8_t* const kLogo64 = runtimeLogo;
 const uint8_t* const kBoardLogo48 = boardLogo;
 const uint8_t* const kSailLogo48 = sailLogo;
 
+static const uint8_t* gLogo = nullptr;
+static uint8_t gLogoSize = 0;
+
+void setLogo(const uint8_t* bitmap, uint8_t size) {
+  gLogo = bitmap;
+  gLogoSize = bitmap ? size : 0;
+}
+
 void drawLogo(Adafruit_GFX& gfx, int16_t x0, int16_t y0, uint8_t size) {
+  if (gLogo && gLogoSize <= size) {
+    const int16_t d = (size - gLogoSize) / 2;
+    gfx.drawBitmap(x0 + d, y0 + d, gLogo, gLogoSize, gLogoSize, kBlack);
+    return;
+  }
   if (size == 64) {
     gfx.drawBitmap(x0, y0, runtimeLogo, 64, 64, kBlack);
     return;

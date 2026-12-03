@@ -10,6 +10,13 @@
 #include <LITTLEFS.h>
 #include <Preferences.h>
 #include <stdarg.h>
+// Board, sail and ESP-GPS logos, made at the native size of this panel
+// resolution (LOGO_PX, ESP_LOGO_PX), so they are drawn without scaling.
+#ifdef PANEL_RES_266
+#include "Fonts/Logos_266.h"
+#else
+#include "Fonts/Logos_213.h"
+#endif
 
 using ui::num;
 
@@ -234,6 +241,7 @@ struct Status {
   ui::StatusScreen s;
   char line[4][40];
   explicit Status(const char* title, bool rtcFooter = false) {
+    ui::setLogo(runtimeLogo, ESP_LOGO_PX);    // ESP-GPS logo of this panel (Fonts/Logos_*.h)
     s.title = title;
     s.version = SW_version_base;              // under the logo
     s.display = displayShort(displayType());  // top right corner
@@ -479,48 +487,48 @@ ui::Bitmap logo(const uint8_t* data, uint16_t w, uint16_t h) {
 ui::Bitmap boardLogo(int choice) {
   if (Logo1_geladen) return logo(Logo1, 48, 48);  // free logo from /Logo1.bin on the SD card (48x48)
   switch (choice) {
-    case 1: return logo(Starboard_logoS_zwart, 48, 48);
-    case 2: return logo(Fanatic_logoS_zwart, 48, 48);
-    case 3: return logo(JP_logoS_zwart, 48, 48);
-    case 4: return logo(NoveNove_logoS_zwart, 48, 48);
-    case 5: return logo(Mistral_logoS_zwart, 48, 48);
-    case 6: return logo(Goya_logoS_zwart, 48, 48);
-    case 7: return logo(Patrik_logoS_zwart, 48, 48);
-    case 8: return logo(Severne_logoS_zwart, 48, 48);
-    case 9: return logo(Tabou_logoS_zwart, 48, 48);
-    case 10: return logo(F2_logo_zwart, 48, 48);
-    case 11: return logo(epd_bitmap_Schwechater, 79, 132);
-    case 12: return logo(Thommen1_logo_BW, 64, 48);
-    case 13: return logo(BIC_logo_BW, 48, 48);
-    case 14: return logo(Carbon_art, 48, 48);
-    case 15: return logo(FutureFly_logo_zwart, 48, 48);
-    case 16: return logo(OneHundred_logoS_zwart, 48, 48);
-    case 17: return logo(FMX_logoS_zwart, 48, 48);
-    case 18: return logo(Phantom_logoS_zwart, 48, 48);
-    case 19: return logo(f4_foils_logoS_zwart, 48, 48);
-    case 20: return logo(Logo_LISA, 48, 48);
+    case 1: return logo(Starboard_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 2: return logo(Fanatic_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 3: return logo(JP_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 4: return logo(NoveNove_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 5: return logo(Mistral_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 6: return logo(Goya_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 7: return logo(Patrik_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 8: return logo(Severne_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 9: return logo(Tabou_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 10: return logo(F2_logo_zwart, LOGO_PX, LOGO_PX);
+    case 11: return logo(epd_bitmap_Schwechater, LOGO_PX, LOGO_PX);
+    case 12: return logo(Thommen1_logo_BW, LOGO_PX, LOGO_PX);
+    case 13: return logo(BIC_logo_BW, LOGO_PX, LOGO_PX);
+    case 14: return logo(Carbon_art, LOGO_PX, LOGO_PX);
+    case 15: return logo(FutureFly_logo_zwart, LOGO_PX, LOGO_PX);
+    case 16: return logo(OneHundred_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 17: return logo(FMX_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 18: return logo(Phantom_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 19: return logo(f4_foils_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 20: return logo(Logo_LISA, LOGO_PX, LOGO_PX);
     default: return ui::bitmap(nullptr, 1, 1);  // no logo
   }
 }
 ui::Bitmap sailLogo(int choice) {
   if (Logo2_geladen) return logo(Logo2, 48, 48);  // free logo from /Logo2.bin on the SD card (48x48)
   switch (choice) {
-    case 1: return logo(GAsails_logoS_zwart, 48, 48);
-    case 2: return logo(DuoTone_logoS_zwart, 48, 48);
-    case 3: return logo(NP_logoS_zwart, 48, 48);
-    case 4: return logo(Pryde_logoS_zwart, 48, 48);
-    case 5: return logo(Loftsails_logoS_zwart, 48, 48);
-    case 6: return logo(Gunsails_logoS_zwart, 48, 48);
-    case 7: return logo(Point7_logoS_zwart, 48, 48);
-    case 8: return logo(Simmer_logoS_zwart, 48, 48);
-    case 9: return logo(Naish_logoS_zwart, 48, 48);
-    case 10: return logo(Severne_logoS_zwart, 48, 48);
-    case 11: return logo(S2maui_logoS_zwart, 48, 48);
-    case 12: return logo(North_Sails_logoS_zwart, 48, 48);
-    case 13: return logo(Challenger_Sails_logoS_zwart, 48, 48);
-    case 14: return logo(Phantom_logoS_zwart, 48, 48);
-    case 15: return logo(Patrik_logoS_zwart, 48, 48);
-    case 16: return logo(Logo_LISA_vertical, 48, 48);
+    case 1: return logo(GAsails_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 2: return logo(DuoTone_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 3: return logo(NP_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 4: return logo(Pryde_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 5: return logo(Loftsails_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 6: return logo(Gunsails_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 7: return logo(Point7_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 8: return logo(Simmer_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 9: return logo(Naish_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 10: return logo(Severne_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 11: return logo(S2maui_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 12: return logo(North_Sails_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 13: return logo(Challenger_Sails_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 14: return logo(Phantom_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 15: return logo(Patrik_logoS_zwart, LOGO_PX, LOGO_PX);
+    case 16: return logo(Logo_LISA_vertical, LOGO_PX, LOGO_PX);
     default: return ui::bitmap(nullptr, 1, 1);
   }
 }

@@ -326,20 +326,17 @@ bool drawSleep(Adafruit_GFX& gfx, const SleepScreen& s) {
 
   ok &= renderSleepTable(gfx, inset(left[0], 1, 0, 1, 0), s);
 
-  int16_t idTop = 0x7FFF, idRight = 0;  // ink of the id text
   if (s.idFont) {  // fixed font chosen by the content (e.g. a fun font)
     // Centred between the table and the footer text (which starts about
     // 3 reference pixels below the top of the footer): equal space above
     // and below the capitals, for any font.
     const Rect r = inset(left[1], 4, 0, 0, 0);
-    int16_t bx, by, hx, hy;
-    uint16_t bw, bh, hw, hh;
+    int16_t hx, hy;
+    uint16_t hw, hh;
     gfx.setFont(s.idFont);
-    gfx.getTextBounds(s.id, 0, 0, &bx, &by, &bw, &bh);
     gfx.getTextBounds("H", 0, 0, &hx, &hy, &hw, &hh);  // capital height: descenders hang below
     const int16_t space = footerRect().y + refY(3) - r.y;
-    idTop = r.y + (space - int16_t(hh)) / 2;
-    idRight = r.x + bx + int16_t(bw);
+    const int16_t idTop = r.y + (space - int16_t(hh)) / 2;
     drawAt(gfx, s.idFont, s.id, r.x, idTop - hy);
   } else {
     ok &= renderText(gfx, Style(11, 7, VAlign::Bottom), inset(left[1], 4, 0, 0, 0), s.id,
@@ -351,10 +348,11 @@ bool drawSleep(Adafruit_GFX& gfx, const SleepScreen& s) {
     const Bitmap board = s.boardLogo.data ? s.boardLogo : bitmap(kBoardLogo48, 48, 48);
     const Bitmap sail = s.sailLogo.data ? s.sailLogo : bitmap(kSailLogo48, 48, 48);
     const int16_t top = refY(1);
-    int16_t size = min(cols[1].w, refS(48));
-    // A long id runs under the logos: make them smaller so the sail logo
-    // ends 2 pixels above the text.
-    if (idRight > cols[1].x) size = min(size, int16_t((idTop - 3 - top) / 2));
+    // Logos made for this panel (44 px on 2.13", 56 px on 2.66") are drawn
+    // 1:1 and stay clear of the id text; larger ones are scaled down to the
+    // logo area.
+    const int16_t size = min<int16_t>(min(cols[1].w, refS(48)),
+                                      max(max(board.width, board.height), max(sail.width, sail.height)));
     const int16_t lx = cols[1].x + (cols[1].w - size) / 2;
     // Board and sail logo directly below each other (as in the original
     // sleep screen), so the sail logo stays clear of the id text.
