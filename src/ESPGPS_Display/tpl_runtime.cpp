@@ -204,8 +204,11 @@ __attribute__((unused, noinline)) bool renderLines(Adafruit_GFX& gfx, const Rect
 
 __attribute__((noinline)) bool renderSleepTable(Adafruit_GFX& gfx, const Rect& r,
                                                 const SleepScreen& s) {
+  // Values right aligned (decimal points under each other), with a few
+  // pixels after the label, also for the widest label and value.
   static const Column kCols[] = {
-      Column(fit()), Column(fit()), Column(part()), Column(fit()), Column(fit(), Align::Right)};
+      Column(fit()), Column(fit(), Align::Right, Family::Bold, 100, 30), Column(part()),
+      Column(fit()), Column(fit(), Align::Right, Family::Bold, 100, 30)};
   Table t(r, kCols, 5, 6, Style(13, 7), 15);
   for (uint8_t i = 0; i < 6; i++) {
     t.set(i, 0, s.rows[i].label1);
