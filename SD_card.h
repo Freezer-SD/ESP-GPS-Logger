@@ -29,7 +29,7 @@ extern float calibration_speed;
 //extern int time_out_nav_pvt;
 extern int next_gpy_full_frame;
 extern byte mac[6];
-extern const char SW_version[16];
+extern char SW_version[16];
 extern char Ublox_type[20];
 extern char RTC_Sleep_txt[32];
 extern char TimeZone[64];
@@ -70,6 +70,9 @@ struct Config {
   int speed_large_font=1;//fonts on the first line are bigger, actual speed font is smaller
   int speed_screen_time=0;//s between switching speed screens, 0 = only by magnet / button
   int param_interval=2;//s between two alternating parameters of a large speed screen
+  int footer_battery=0;//screen footer: 0 = battery in %, 1 = in volt
+  int footer_storage=0;//screen footer: 0 = hours of logging left, 1 = free MB
+  int display=-1;//e-paper type, see Display_select.h; -1 = not in config.txt (keep the stored type)
   int dynamic_model=0;//choice for dynamic model "Sea",if 0 model "portable" is used !!
   float timezone=1;//choice for timedifference in hours with UTC, for Belgium 1 or 2 (summertime)
   bool timezone_DST=1;//auto switch to summertime (daylightsaving)

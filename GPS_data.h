@@ -86,6 +86,7 @@ int New_run_detection(float actual_heading, float S2_speed);
     float display_max_speed;//Om update on the fly op display
     float display_last_run;
     float avg_5runs;
+    uint16_t* speed_run = nullptr;//bar graph per run, only allocated when a stat screen 7(...) uses it
   private:      
     int old_run;
     int reset_display_last_run;
@@ -183,6 +184,7 @@ class Alfa_speed{
     int this_run[10];
     int message_nr[10];
     int alfa_distance[10];
+    uint16_t* speed_run = nullptr;//bar graph per run, only allocated when a stat screen 7(Alfa) uses it
   private: 
     int alfa_count;
     int old_run_count; 

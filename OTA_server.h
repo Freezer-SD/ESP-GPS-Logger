@@ -8,6 +8,7 @@ https://github.com/italocjs/ESP32_OTA_APMODE/blob/main/Main.cpp
 #include <Update.h>
 #include <LITTLEFS.h>
 #include "Definitions.h"
+#include "Display_select.h"
 #include "OTA_html.h"
 #include "favicon.h"
 #include <Preferences.h>
@@ -15,7 +16,7 @@ https://github.com/italocjs/ESP32_OTA_APMODE/blob/main/Main.cpp
 //#include "ESP_functions.h"
 bool downloading_file = false;
 const char* host = "esp32";
-extern const char E_paper_version[16];
+extern char E_paper_version[16];
 extern RTC_DATA_ATTR float RTC_calibration_bat;
 extern RTC_DATA_ATTR int RTC_highest_read;
 extern Preferences preferences;
@@ -715,6 +716,13 @@ void handleConfigUpload() {
     doc["Board_Logo"] = server.arg("Board_Logo").toInt();
     doc["Sail_Logo"] = server.arg("Sail_Logo").toInt();
     doc["sleep_off_screen"] = server.arg("sleep_off_screen").toInt();
+#ifndef FIXED_DISPLAY_TYPE
+    if (server.hasArg("display")) {
+      doc["display"] = server.arg("display").toInt();
+      config.display = doc["display"];
+      displaySetType(config.display);  //takes effect at the next screen update
+    }
+#endif
     doc["screen_orientation"] = server.arg("screen_orientation").toInt();
     doc["logTXT"] = server.arg("logTXT").toInt();
     doc["logSBP"] = server.arg("logSBP").toInt();
