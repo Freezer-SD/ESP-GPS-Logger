@@ -15,6 +15,7 @@
 #include "Ublox.h"
 #include "E_paper.h"
 #include "SD_card.h"
+#include "Screen_def.h"
 #include "GPS_data.h"
 #include "ESP32FtpServerJH.h"
 #include "OTA_server.h" 
@@ -380,7 +381,8 @@ void taskOne( void * parameter )
       }
     if (actual_speed_field>config.speed_count) actual_speed_field=0;
     if (stat_count>config.screen_count)stat_count=0;
-    config.field_actual=config.speed_screen[actual_speed_field];
+    activeSpeed=speedDefs[actual_speed_field];
+    config.field_actual=activeSpeed.code;
     Field_choice=((Short_push39.long_pulse|Short_push19.long_pulse)&(config.Stat_screens_time!=0));//10s wachttijd voor menu field keuze....
    // SoftAP: once a phone has left, keep the AP and the web server up only while web
    // requests keep coming (an app pings every 15 s, a browser loads pages), so a phone
@@ -669,11 +671,12 @@ void taskTwo( void * parameter)
     else if(GPS_Signal_OK==false) Update_screen(WIFI_ON);
     else if(Time_Set_OK==false) Update_screen(WIFI_ON);
     #if defined (GPIO12_ACTIF)
-    else if(Short_push12.long_pulse){Update_screen(config.gpio12_screen[GPIO12_screen]);}//heeft voorrang, na drukken GPIO_pin 12, 10 STAT4 scherm !!!
+    else if(Short_push12.long_pulse){activeStat=gpio12Defs[GPIO12_screen];Update_screen(activeStat.code);}//heeft voorrang, na drukken GPIO_pin 12, 10 STAT4 scherm !!!
     #endif
     
     else if((gps_speed/1000.0f<config.stat_speed)&(Field_choice==false)){
-          Update_screen(config.stat_screen[stat_count]);
+          activeStat=statDefs[stat_count];
+          Update_screen(activeStat.code);
           }
     else {
           Update_screen(SPEED);
