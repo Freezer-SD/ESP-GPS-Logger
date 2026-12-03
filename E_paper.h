@@ -8,7 +8,6 @@
 // fonts chosen per panel); the display type: see Display_select.h.
 #include "src/ESPGPS_Display/ESPGPS_Display.h"
 #include "Fonts/SF_Distant_Galaxy9pt7b.h"//surfbuddies, sleep text
-#include "Fonts/BitmapSurfbuddies.h"      //logos
 
 #define ELINK_SS 5
 #define ELINK_BUSY 4

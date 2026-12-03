@@ -12,3 +12,4 @@
 #include "ui_panel.h"
 #include "ui_templates.h"
 #include "ui_layout.h"
+#include "ui_assets.h"

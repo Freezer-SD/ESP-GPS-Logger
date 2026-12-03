@@ -9,7 +9,11 @@ extern const uint8_t* const kLogo64;        // ESP-GPS logo, 64x64
 extern const uint8_t* const kBoardLogo48;   // default board logo, 48x48
 extern const uint8_t* const kSailLogo48;    // default sail logo, 48x48
 
-// Draws the 64x64 logo scaled (nearest neighbour) to size x size.
+// ESP-GPS logo made for the panel (size x size, 1 bits are ink); nullptr:
+// the built-in 64x64 logo. drawLogo draws it 1:1 when it fits.
+void setLogo(const uint8_t* bitmap, uint8_t size);
+// Draws the ESP-GPS logo in a size x size area: the logo of setLogo 1:1
+// (centred) when it fits, else the 64x64 logo scaled (nearest neighbour).
 void drawLogo(Adafruit_GFX& gfx, int16_t x, int16_t y, uint8_t size);
 // Square bitmap (src x src pixels) scaled to size x size.
 void drawBitmapScaled(Adafruit_GFX& gfx, int16_t x, int16_t y, const uint8_t* bitmap,

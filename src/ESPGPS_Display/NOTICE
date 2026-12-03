@@ -17,7 +17,7 @@ Fonts (fonts/*.h)
     https://dejavu-fonts.github.io/License.html
 
 Satellite icon (ui_assets_data.h, satelliteIcon15)
-  Taken from Fonts/BitmapSurfbuddies.h of ESP-GPS-Logger (MIT,
+  Taken from ESP_Sat_15 in the former Fonts/BitmapSurfbuddies.h of ESP-GPS-Logger (MIT,
   Copyright (c) 2022 RP6conrad).
 
 Related: GxEPD2 (../GxEPD2)
