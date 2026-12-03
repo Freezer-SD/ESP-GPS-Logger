@@ -607,6 +607,13 @@ void Off_screen(int choice) {  // 0/1: saving or sleeping, 2: shutdown low batte
   show(false, [&](Adafruit_GFX& g) { return st.draw(g); });
 }
 
+// Four significant digits, so a value never gets wider than "12.34":
+// 12.34, 123.4, 1234. The limits round like "%.*f" does (99.996 -> 100.0).
+static ui::Value sig4(float v) {
+  const float a = fabsf(v);
+  return num(v, a >= 999.95f ? 0 : a >= 99.995f ? 1 : 2);
+}
+
 // Screen during deep sleep: 0 = short summary, 1..3 = Simon screens.
 void Sleep_screen(int choice) {
   // The sleep screen stays for hours: one pixel further at every refresh.
@@ -638,7 +645,7 @@ void Sleep_screen(int choice) {
                          {"R2:", RTC_R2_10s, "100m:", RTC_100m}, {"R3:", RTC_R3_10s, "250m:", RTC_250m},
                          {"NM:", RTC_mile, "500m:", RTC_500m}, {"DS:", RTC_distance, "Alph:", RTC_alp}};
   const Row* rows = choice == 2 ? simon2 : choice == 3 ? simon3 : simon1;
-  for (int i = 0; i < 6; i++) s.rows[i] = {rows[i].l1, num(rows[i].v1, 2), rows[i].l2, num(rows[i].v2, 2)};
+  for (int i = 0; i < 6; i++) s.rows[i] = {rows[i].l1, sig4(rows[i].v1), rows[i].l2, sig4(rows[i].v2)};
   s.id = RTC_Sleep_txt;
   s.idFont = &SF_Distant_Galaxy9pt7b;
   s.unit = speedUnitText();
