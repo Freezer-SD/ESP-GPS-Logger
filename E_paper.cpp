@@ -80,15 +80,15 @@ int logHoursLeft() {
   return hours;
 }
 
-// Free storage in MB (footer_storage = 1); slow query, so once a minute.
-unsigned long storageMbLeft() {
-  static unsigned long mb = 0;
+// Free storage in kB (footer_storage = 1); slow query, so once a minute.
+unsigned long storageKbLeft() {
+  static unsigned long kb = 0;
   static uint32_t when = 0;
   if (when == 0 || millis() - when > 60000) {
-    mb = (unsigned long)(Free_space() / 1024);
+    kb = (unsigned long)Free_space();
     when = millis();
   }
-  return mb;
+  return kb;
 }
 
 // Time the boot screen stays after its (2.5 s) full refresh.
@@ -149,12 +149,13 @@ ui::Footer footer(bool rtc = false) {
   }
   if (sdOK || LITTLEFS_OK) {  // footer_storage: 0 = hours of logging left, 1 = free MB
     if (config.footer_storage == 1) {
-      const unsigned long mb = storageMbLeft();  // at most 3 digits: 123MB, 1.84GB, 29.3GB, 128GB
-      const float gb = mb / 1024.0f;
-      if (mb < 1000) snprintf(s, sizeof(s), "%luMB", mb);
-      else if (gb < 9.995f) snprintf(s, sizeof(s), "%.2fGB", gb);
-      else if (gb < 99.95f) snprintf(s, sizeof(s), "%.1fGB", gb);
-      else snprintf(s, sizeof(s), "%.0fGB", gb);
+      // Three digits: "999kB", "1.84MB", "29.3MB", "123MB", "1.84GB", "29.3GB", "128GB".
+      const char* unit[3] = {"kB", "MB", "GB"};
+      float v = storageKbLeft();
+      uint8_t u = 0;
+      while (v >= 999.5f && u < 2) v /= 1024.0f, u++;
+      const int dec = u == 0 || v >= 99.95f ? 0 : v >= 9.995f ? 1 : 2;
+      snprintf(s, sizeof(s), "%.*f%s", dec, v, unit[u]);
     } else {
       // Short, so the date still fits next to it (a 5 digit hour count of a
       // large SD card pushed it out): "98h", "98d", "23M", "2.8Y".

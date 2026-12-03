@@ -252,6 +252,8 @@ void loadConfiguration(const char *filename, const char *filename_backup, Config
   config.speed_large_font = doc["speed_large_font"] | 0;
   config.speed_screen_time = doc["speed_screen_time"] | 0;  // 0: speed screens only by magnet / button
   config.param_interval = doc["param_interval"] | 2;        // s between two alternating parameters
+  config.footer_battery = doc["footer_battery"] | 0;        // footer: 0 = battery %, 1 = volt
+  config.footer_storage = doc["footer_storage"] | 0;        // footer: 0 = hours left, 1 = free space
   config.display = doc["display"] | -1;  //e-paper type (2.13" bin), kept in NVS for the next start
   if (displayTypeValid(config.display)) displaySetType(config.display);
   else config.display = displayType();

@@ -723,6 +723,12 @@ void handleConfigUpload() {
       displaySetType(config.display);  //takes effect at the next screen update
     }
 #endif
+    if (server.hasArg("footer_battery")) {
+      doc["footer_battery"] = server.arg("footer_battery").toInt();
+      doc["footer_storage"] = server.arg("footer_storage").toInt();
+      config.footer_battery = doc["footer_battery"];  //takes effect at the next screen update
+      config.footer_storage = doc["footer_storage"];
+    }
     doc["screen_orientation"] = server.arg("screen_orientation").toInt();
     doc["logTXT"] = server.arg("logTXT").toInt();
     doc["logSBP"] = server.arg("logSBP").toInt();
