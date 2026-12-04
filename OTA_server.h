@@ -706,6 +706,8 @@ void handleConfigUpload() {
     doc["M10_min_elevation"] = server.arg("M10_min_elevation").toInt();
     doc["speed_screen"] = server.arg("speed_screen");
     doc["speed_large_font"] = server.arg("speed_large_font").toInt();
+    doc["speed_screen_time"] = server.arg("speed_screen_time").toInt();
+    doc["param_interval"] = server.arg("param_interval").toInt();
     doc["bar_length"] = server.arg("bar_length").toInt();
     doc["stat_screen"] = server.arg("stat_screen");
     doc["Stat_screens_time"] = server.arg("Stat_screens_time").toInt();

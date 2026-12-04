@@ -391,9 +391,15 @@ void taskOne( void * parameter )
       Serial.println("sleep from web, task one delete");vTaskDelete(NULL);
       }
     static int actual_speed_field=0;  
+    static unsigned long speed_screen_switch=millis();
     if (Short_push39.Button_pushed()|BTN19_SHORT()){  
       if(config.Stat_screens_time==0)stat_count++;
-      else actual_speed_field++;
+      else {actual_speed_field++;speed_screen_switch=millis();}//magnet: next speed screen, rotation starts again
+      }
+    // speed_screen_time>0: the speed screens rotate automatically (Alfa has priority, E_paper.cpp)
+    if ((config.speed_screen_time>0)&&(config.speed_count>0)&&(millis()-speed_screen_switch>=config.speed_screen_time*1000UL)){
+      actual_speed_field++;
+      speed_screen_switch=millis();
       }
     if (actual_speed_field>config.speed_count) actual_speed_field=0;
     if (stat_count>config.screen_count)stat_count=0;
