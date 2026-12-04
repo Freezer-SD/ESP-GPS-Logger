@@ -646,6 +646,146 @@ void sendConfigResult(const String& message) {
   SendHTML_Stop();
 }
 
+// ---------------------------------------------------------------------------
+// Screens tab: stat and speed screens (Screen_def.h). Reads the current
+// settings, the page script builds the editor, the save changes only these
+// keys in config.txt and applies them at once (no reboot).
+void screensPage() {
+  SendHTML_Header();
+  webpage += F("<div class='fhead'><h3>Screens</h3></div><div id='scr'><p class='sub'>Reading the settings...</p></div>");
+  append_page_footer();
+  SendHTML_Content();
+  SendHTML_Stop();
+}
+static String jsonText(const char* t) {
+  String o = "\"";
+  for (const char* c = t; *c; c++) {
+    if (*c == '"' || *c == '\\') o += '\\';
+    if ((uint8_t)*c >= 32) o += *c;
+  }
+  return o + "\"";
+}
+void screensJson() {
+  String o = "{\"stat\":" + jsonText(config.stat_screen) + ",\"speed\":" + jsonText(config.speed_screen) +
+             ",\"gpio\":" + jsonText(config.gpio12_screen) + ",\"gpioOn\":";
+#ifdef GPIO12_ACTIF
+  o += "true";
+#else
+  o += "false";
+#endif
+  o += ",\"font\":" + String(config.speed_large_font) + ",\"bar\":" + String(config.bar_length) +
+       ",\"stime\":" + String(config.speed_screen_time) + ",\"pint\":" + String(config.param_interval) +
+       ",\"time\":" + String(config.Stat_screens_time) + ",\"sspeed\":" + String(config.stat_speed) +
+       ",\"max\":[" + String(sizeof(config.stat_screen) - 1) + "," + String(sizeof(config.speed_screen) - 1) +
+       "],\"graphs\":" + String(MAX_DISTANCE_GRAPHS) + ",\"pw\":" + String(displayIs266() ? 296 : 250) +
+       ",\"ph\":" + String(displayIs266() ? 152 : 122) + "}";
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, "application/json", o);
+}
+// A screen definition from the form: only the characters the syntax uses.
+static bool screenArg(const char* name, char* dest, size_t size) {
+  String v = server.arg(name);
+  v.trim();
+  if (v.length() == 0 || v.length() >= size) return false;
+  for (unsigned i = 0; i < v.length(); i++) {
+    const char c = v[i];
+    if (!isalnum((unsigned char)c) && c != '(' && c != ')' && c != ',' && c != ' ' && c != '.') return false;
+  }
+  strlcpy(dest, v.c_str(), size);
+  return true;
+}
+static long clampArg(const char* name, long lo, long hi, long fallback) {
+  if (!server.hasArg(name) || server.arg(name).length() == 0) return fallback;
+  const long v = server.arg(name).toInt();
+  return v < lo ? lo : v > hi ? hi : v;
+}
+// GET /preview?k=stat|speed&s=9(500m)d&p=1&f=0&ph=1 : one screen as BMP, drawn
+// by the logger with its live data (same code as the e-paper). ph: which of two
+// alternating parameters of a large speed screen.
+uint8_t* previewBmp(const ScreenDef& d, bool stat, int font, int phase, size_t& len);  // E_paper.cpp
+void screenPreview() {
+  const bool stat = server.arg("k") != "speed";
+  ScreenDef defs[2];
+  const int font = server.hasArg("f") ? server.arg("f").toInt() : config.speed_large_font;
+  const uint8_t n = parseScreens(server.arg("s").c_str(), defs, 2, stat, stat ? '1' : '2', font);
+  const int page = server.arg("p").toInt();
+  size_t len = 0;
+  uint8_t* bmp = previewBmp(defs[page > 0 && n > 1 ? 1 : 0], stat, server.hasArg("f") ? font : -1,
+                            server.hasArg("ph") ? server.arg("ph").toInt() : -1, len);
+  if (!bmp) {
+    server.send(503, "text/plain", "busy");
+    return;
+  }
+  server.sendHeader("Cache-Control", "private, max-age=120");  // the page adds a version per load
+  server.send_P(200, "image/bmp", (const char*)bmp, len);
+  free(bmp);
+}
+
+void screensSave() {
+  auto answer = [](int code, const String& msg) {
+    server.send(code, "application/json", String("{\"ok\":") + (code == 200 ? "true" : "false") + ",\"msg\":" + jsonText(msg.c_str()) + "}");
+  };
+  if (!(sdOK | LITTLEFS_OK)) return answer(500, F("No SD card"));
+  char stat[sizeof(config.stat_screen)], speed[sizeof(config.speed_screen)], gpio[sizeof(config.gpio12_screen)];
+  strlcpy(gpio, config.gpio12_screen, sizeof(gpio));
+  if (!screenArg("stat", stat, sizeof(stat))) return answer(400, F("stat_screen is empty or invalid"));
+  if (!screenArg("speed", speed, sizeof(speed))) return answer(400, F("speed_screen is empty or invalid"));
+  if (server.hasArg("gpio") && !screenArg("gpio", gpio, sizeof(gpio))) return answer(400, F("gpio12_screen is invalid"));
+  const int font = clampArg("font", 0, 4, config.speed_large_font);
+  const int stime = clampArg("stime", 0, 600, config.speed_screen_time);
+  const int pint = clampArg("pint", 0, 60, config.param_interval);
+  const int bar = clampArg("bar", 100, 10000, config.bar_length);
+  const int time = clampArg("time", 0, 10, config.Stat_screens_time);
+  const int sspeed = clampArg("sspeed", 0, 10, config.stat_speed);
+  fs::FS& fs = sdOK ? (fs::FS&)SD_MMC : (fs::FS&)LITTLEFS;
+  {  // read config.txt, change the screen keys, write it back (other keys untouched)
+    DynamicJsonDocument doc(4096);
+    File in = fs.open("/config.txt");
+    if (!in) return answer(500, F("No config.txt: save the Configuration page once first"));
+    const DeserializationError err = deserializeJson(doc, in);
+    in.close();
+    if (err) return answer(500, String(F("config.txt could not be read: ")) + err.c_str());
+    doc["stat_screen"] = (const char*)stat;
+    doc["speed_screen"] = (const char*)speed;
+    doc["gpio12_screen"] = (const char*)gpio;
+    doc["speed_large_font"] = font;
+    doc["speed_screen_time"] = stime;
+    doc["param_interval"] = pint;
+    doc["bar_length"] = bar;
+    doc["Stat_screens_time"] = time;
+    doc["stat_speed"] = sspeed;
+    File out = fs.open("/config.tmp", FILE_WRITE);
+    if (!out) return answer(500, F("Could not write (SD full?), config.txt was NOT changed"));
+    const size_t written = serializeJsonPretty(doc, out);
+    out.close();
+    if (written == 0) {
+      fs.remove("/config.tmp");
+      return answer(500, F("Could not write, config.txt was NOT changed"));
+    }
+    fs.remove("/config_backup.txt");
+    fs.rename("/config.txt", "/config_backup.txt");
+    if (!fs.rename("/config.tmp", "/config.txt"))
+      return answer(500, F("Could not save config.txt, the previous one is config_backup.txt"));
+  }
+  // Apply at once.
+  strlcpy(config.stat_screen, stat, sizeof(config.stat_screen));
+  strlcpy(config.speed_screen, speed, sizeof(config.speed_screen));
+  strlcpy(config.gpio12_screen, gpio, sizeof(config.gpio12_screen));
+  config.speed_large_font = font;
+  config.speed_screen_time = stime;
+  config.param_interval = pint;
+  config.bar_length = bar;
+  config.Stat_screens_time = time;
+  config.stat_speed = sspeed;
+  config.screen_count = parseScreens(config.stat_screen, statDefs, MAX_STAT_DEFS, true, '1') - 1;
+  config.speed_count = parseScreens(config.speed_screen, speedDefs, MAX_SPEED_DEFS, false, '1', config.speed_large_font) - 1;
+  config.gpio12_count = parseScreens(config.gpio12_screen, gpio12Defs, MAX_STAT_DEFS, true, '4') - 1;
+  enableGraphHistory();
+  activeSpeed = speedDefs[0];
+  config.field_actual = activeSpeed.code;
+  answer(200, F("Saved in config.txt and active now"));
+}
+
 //Returns a form field as raw JSON number text (for serialized()), or the fallback if the field
 //is empty or not a plain decimal number. serialized() writes the text 1:1 into the json, so an
 //empty field would give "cal_bat": , = invalid json -> config_fail @ boot -> wlan settings lost !
@@ -1062,6 +1202,10 @@ void OTA_setup(void) {
   server.on("/fileop", HTTP_POST, fileOp);
   server.on("/files.json", HTTP_GET, filesJson);
   server.on("/results", HTTP_GET, resultsPage);
+  server.on("/screens", HTTP_GET, screensPage);
+  server.on("/screens.json", HTTP_GET, screensJson);
+  server.on("/screens", HTTP_POST, screensSave);
+  server.on("/preview", HTTP_GET, screenPreview);
   server.on("/upload", File_Upload);
   server.on("/gpstc",GPSTC_Upload);
   server.on("/sleep", HTTP_POST, Web_sleep);
