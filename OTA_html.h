@@ -220,9 +220,12 @@ n.addEventListener('scroll',function(){try{sessionStorage.setItem(k,n.scrollLeft
 function chip(id,txt,dim,tip){var c=$(id),i=c.querySelector('svg');c.lastChild.textContent=txt;c.title=tip||'';if(i)i.classList.toggle('off',!!dim)}
 var S=null,M={sd:'h',bat:'pct'};
 try{M.sd=localStorage.getItem('m-sd')||'h';M.bat=localStorage.getItem('m-bat')||'pct'}catch(e){}
-function mb(kb){var m=kb/1024;return m>=1024?(m/1024).toFixed(1)+' GB':Math.round(m)+' MB'}
+// Same notation as the e-paper footer (E_paper.cpp footer()): free space with three digits
+// (999kB, 1.84MB, 123MB, 29.3GB, 128GB) and log time 98h / 98d / 23M / 2.8Y.
+function mb(kb){var u=['kB','MB','GB'],v=kb,i=0;while(v>=999.5&&i<2){v/=1024;i++}return v.toFixed(i==0||v>=99.95?0:v>=9.995?1:2)+u[i]}
+function hrs(h){return h<99?h+'h':h<99*24?Math.floor(h/24)+'d':h<2*8766?Math.floor(h/730.5)+'M':(h/8766).toFixed(1)+'Y'}
 function showSd(){var s=S;if(!s)return;if(!s.sd)return chip('c-sd','no SD',1);
-var h=s.storeH+' h',f=mb(s.freeKB);chip('c-sd',M.sd=='mb'?f:h,0,(M.sd=='mb'?h+' logtime':f+' free')+' \u00b7 click to switch')}
+var h=hrs(s.storeH),f=mb(s.freeKB);chip('c-sd',M.sd=='mb'?f:h,0,(M.sd=='mb'?h+' logtime':f+' free')+' \u00b7 click to switch')}
 function showBat(){var s=S;if(!s)return;var p=s.batPct+' %',v=s.bat.toFixed(2)+' V';chip('c-bat',M.bat=='v'?v:p,0,(M.bat=='v'?p:v)+' \u00b7 click to switch')}
 function flip(k,a,b,f){M[k]=M[k]==a?b:a;try{localStorage.setItem('m-'+k,M[k])}catch(e){}f()}
 window.addEventListener('DOMContentLoaded',function(){$('c-sd').onclick=function(){flip('sd','h','mb',showSd)};$('c-bat').onclick=function(){flip('bat','pct','v',showBat)}});
