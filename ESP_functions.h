@@ -684,6 +684,7 @@ void uploadTask(void * pvParameters);
 void probeerUpload(const char* filepath);
 void gemarkeerdAlsVerzonden(const char* filepath);
 void gemarkeerdAlsAfgekeurd(const char* filepath);
+void postedAdd(char svc, const String& path);   // OTA_server.h
 bool isUploadBestand(const String& naam);
 #include <WiFiClientSecure.h>
 void uploadTask(void * pvParameters) {
@@ -910,6 +911,7 @@ void probeerUpload(const char* filepath) {
     snprintf(uploadStatus, sizeof(uploadStatus), "Uploaded (%d)", httpResponseCode);
     // Hernoem het bestand van $.gpy naar .gpy zodat het gemarkeerd staat
     gemarkeerdAlsVerzonden(filepath);
+    postedAdd('S', String(filepath));  // file page: "posted to SpeedSurf.app"
   } 
   else if (httpResponseCode == 401 || httpResponseCode == 403) {
     apiKeyValid = false;

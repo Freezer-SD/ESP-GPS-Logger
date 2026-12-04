@@ -21,6 +21,8 @@ extern RTC_DATA_ATTR float RTC_calibration_bat;
 extern RTC_DATA_ATTR int RTC_highest_read;
 extern Preferences preferences;
 extern char apiKey[MAX_API_KEY_LENGTH] ;
+extern TaskHandle_t UploadTaskHandle;
+void uploadTask(void* pvParameters);  // ESP_functions.h
 WebServer server(80);
 
 //SD Card webinterface download section
@@ -185,6 +187,78 @@ bool isProtectedFile(const String& p) {
   const String b = baseName(p);
   return b == "config.txt" || b == "config_backup.txt";
 }
+// Can the logger send to speedsurf.app (auto upload built in and an API key that was not rejected)?
+bool uploadPossible() {
+#ifdef AUTO_UPLOAD_SPEEDSURF
+  return apiKeyValid && strlen(apiKey) > 35;  // "sk_live_leeg" = no key stored
+#else
+  return false;
+#endif
+}
+
+// ---- Which sessions were posted where ---------------------------------
+// /.posted.txt (hidden in the file list), one line per post:
+//   S<TAB>name<TAB>2026-11-25 18:02     S = SpeedSurf.app, G = GPS-Speedsurfing
+// name = file name without folder, '$'/'!' and '.gpy', so the mark survives
+// queueing, archiving and the rename after a successful upload.
+#define POSTED_FILE "/.posted.txt"
+String postedKey(const String& path) {
+  String k = baseName(path);
+  String low = k;
+  low.toLowerCase();
+  if (low.endsWith(".gpy")) k.remove(k.length() - 4);
+  if (k.endsWith("$") || k.endsWith("!")) k.remove(k.length() - 1);
+  return k;
+}
+void postedAdd(char svc, const String& path) {
+  const String key = postedKey(path);
+  if (!key.length()) return;
+  char when[20] = "";
+  time_t now;
+  time(&now);
+  if (now > EPOCH_2022) strftime(when, sizeof(when), "%Y-%m-%d %H:%M", localtime(&now));
+  File f = logFs().open(POSTED_FILE, FILE_APPEND);
+  if (!f) return;
+  f.printf("%c\t%s\t%s\n", svc, key.c_str(), when);
+  f.close();
+}
+// Rewrite the list: rename a key (to = new key) or drop it (to = "", svc 0 = all services).
+void postedRewrite(const String& from, const String& to, char svc) {
+  if (!logFs().exists(POSTED_FILE)) return;
+  File in = logFs().open(POSTED_FILE, FILE_READ);
+  if (!in) return;
+  String out, line;
+  bool changed = false;
+  while (in.available()) {
+    line = in.readStringUntil('\n');
+    if (line.length() < 3) continue;
+    const int t2 = line.indexOf('\t', 2);
+    const String key = line.substring(2, t2 < 0 ? line.length() : t2);
+    if (key == from && (svc == 0 || line[0] == svc)) {
+      changed = true;
+      if (!to.length()) continue;
+      line = line.substring(0, 2) + to + (t2 < 0 ? "" : line.substring(t2));
+    }
+    out += line + "\n";
+  }
+  in.close();
+  if (!changed) return;
+  File f = logFs().open(POSTED_FILE, FILE_WRITE);
+  if (f) { f.print(out); f.close(); }
+}
+// GET /posted : the list as text, for the file page.
+void postedList() {
+  lastHttpMs = millis();
+  server.sendHeader("Cache-Control", "no-store");
+  const bool lock = fileSystemMutex && xSemaphoreTake(fileSystemMutex, pdMS_TO_TICKS(3000)) == pdTRUE;
+  File f = (sdOK || LITTLEFS_OK) ? logFs().open(POSTED_FILE, FILE_READ) : File();
+  if (!f) server.send(200, "text/plain", "");
+  else {
+    server.streamFile(f, "text/plain");
+    f.close();
+  }
+  if (lock) xSemaphoreGive(fileSystemMutex);
+}
 
 // Files older than archive_days (config) move to /Archive (the "Archive Files" menu item).
 void autoArchive() {
@@ -271,6 +345,25 @@ void fileOp() {
       const String target = path.substring(0, path.lastIndexOf('/') + 1) + to;
       ok = to.length() && to.indexOf('/') < 0 && !to.startsWith(".") && !isProtectedFile(target) &&
            !logFs().exists(target) && logFs().rename(path, target);
+      if (ok) postedRewrite(postedKey(path), postedKey(target), 0);  // the marks follow the new name
+    }
+    else if (act == "posted" || act == "unpost") {
+      // Mark/unmark as posted: svc=S (SpeedSurf.app) or G (GPS-Speedsurfing). Only here; nothing is sent.
+      const char svc = server.arg("svc").length() ? server.arg("svc")[0] : 0;
+      ok = svc == 'S' || svc == 'G';
+      if (ok && act == "posted") postedAdd(svc, path);
+      if (ok && act == "unpost") postedRewrite(postedKey(path), "", svc);
+    }
+    else if (act == "upload") {
+      // Queue for speedsurf.app: x.gpy / x!.gpy -> x$.gpy (the upload task sends it).
+      String low = path;
+      low.toLowerCase();
+      if (low.endsWith(GPY_WACHTRIJ)) ok = true;  // already queued
+      else if (low.endsWith(".gpy")) {
+        String stem = path.substring(0, path.length() - 4);
+        if (stem.endsWith("!")) stem.remove(stem.length() - 1);
+        ok = logFs().rename(path, stem + GPY_WACHTRIJ);
+      }
     }
     else if (act == "archive") ok = logFs().rename(path, "/Archive/" + baseName(path));
     else if (act == "restore") ok = logFs().rename(path, "/" + baseName(path));
@@ -278,6 +371,11 @@ void fileOp() {
     Serial.printf("[files] %s %s: %s\n", act.c_str(), path.c_str(), ok ? "ok" : "failed");
   }
   if (lock) xSemaphoreGive(fileSystemMutex);
+#ifdef AUTO_UPLOAD_SPEEDSURF
+  // Posted from the web while the upload task is not running (auto upload off in the config): start it now.
+  if (act == "upload" && done && sdOK && UploadTaskHandle == NULL && fileSystemMutex && uploadPossible())
+    xTaskCreatePinnedToCore(uploadTask, "UploadTask", 8192, NULL, 1, &UploadTaskHandle, 0);
+#endif
   server.send(200, "application/json",
               "{\"done\":" + String(done) + ",\"skipped\":" + String(skipped) + "}");
 }
@@ -510,7 +608,12 @@ void SD_dir(int archive) {
       webpage += inArchive ? F("<button type='button' data-act='restore'>Restore</button>")
                            : F("<button type='button' data-act='archive'>Archive</button>");
       webpage += F("<button type='button' data-act='delete' class='button_del'>Delete</button>"
-                   "<button type='button' data-act='rename'>Rename</button></div>");
+                   "<button type='button' data-act='rename'>Rename</button>");
+#ifdef AUTO_UPLOAD_SPEEDSURF
+      if (!inArchive) webpage += F("<button type='button' data-act='post'>Post</button>");
+#endif
+      if (!inArchive) webpage += F("<button type='button' data-act='tag'>Tag</button>");
+      webpage += F("</div>");
       SendHTML_Content();
       root.close();
     } else {
@@ -1138,6 +1241,7 @@ String statusJson() {
        String(ubxMessage.navPvt.numSV) + ",\"fix\":" + String(ubxMessage.navPvt.fixType) + "}";
   if (ubxMessage.navPvt.fixType >= 2)  // position of the logger, 3 decimals (about 100 m), only for the weather bar
     j += ",\"pos\":{\"lat\":" + String(ubxMessage.navPvt.lat / 10000000.0f, 3) + ",\"lon\":" + String(ubxMessage.navPvt.lon / 10000000.0f, 3) + "}";
+  j += ",\"upload\":" + String(uploadPossible() ? "true" : "false");
 #ifdef AUTO_UPLOAD_SPEEDSURF
   // auto upload: busy, bytes sent and the last result, for the "upload queued" label in the file list
   j += ",\"up\":{\"busy\":" + String(isUploading ? "true" : "false") + ",\"bytes\":" + String((unsigned)uploadBytes) + ",";
@@ -1207,6 +1311,7 @@ void OTA_setup(void) {
   server.on("/archive_file", SD_archive_file);
   server.on("/dl", HTTP_GET, fileDownload);
   server.on("/fileop", HTTP_POST, fileOp);
+  server.on("/posted", HTTP_GET, postedList);
   server.on("/files.json", HTTP_GET, filesJson);
   server.on("/results", HTTP_GET, resultsPage);
   server.on("/screens", HTTP_GET, screensPage);
