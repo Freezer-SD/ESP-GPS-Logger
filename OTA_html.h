@@ -34,7 +34,7 @@ const char html_header[] PROGMEM = R"=====(
 <div id="wx" class="hide"><span id="wx-sky"></span><b id="wx-temp"></b><svg class="arrow" id="wx-arrow" viewBox="0 0 24 24"><path d="M12 2l6 18-6-4-6 4z"/></svg><b id="wx-wind"></b><small id="wx-more"></small></div>
 </div></header>
 <nav><div class="container">
-<a href="/">Files</a><a href="/upload">Upload</a><a href="/results">Results</a><a href="/config">Configuration</a><a href="/firmware">Firmware</a><a href="/gpstc">GPSTC</a><a href="https://github.com/RP6conrad/ESP-GPS-Logger" target="_blank">GitHub &#8599;</a>
+<a href="/">Files</a><a href="/upload">Upload</a><a href="/results">Results</a><a href="/screens">Screens</a><a href="/config">Configuration</a><a href="/firmware">Firmware</a><a href="/gpstc">GPSTC</a><a href="https://github.com/RP6conrad/ESP-GPS-Logger" target="_blank">GitHub &#8599;</a>
 </div></nav>
 <main class="container">
 <div id="prog" class="hide"><div id="prog-t"></div><div class="pbar"><i id="prog-b"></i></div><div class="pbar all"><i id="prog-a"></i></div></div>
@@ -141,6 +141,71 @@ dialog#info h4{margin-bottom:6px}dialog#info p{margin-bottom:12px}
 .rtab th:first-child,.rtab td:first-child{position:sticky;left:0;background:var(--card);text-align:left;z-index:1}.rtab th:first-child{z-index:3}
 .rtab td.rv,.rtab th.rv{text-align:left}.rtab td.rv{color:var(--muted)}.rtab tbody tr{cursor:pointer}.rtab tbody tr:hover td{background:var(--bg)}
 @media(max-width:520px){.rtab{font-size:.8rem}.rtab th,.rtab td{padding:6px 5px}}
+/* Screens tab */
+.scard{margin:0 0 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 14px}
+.shead{display:flex;align-items:center;gap:4px}
+.shead h4{margin:0;font-size:1rem}
+.sinfo{font-size:.85rem;margin:-4px 0 0}
+.scode{display:flex;gap:8px;align-items:center;font-size:.8rem}
+.scode input{flex:1;min-width:0;font:13px ui-monospace,Menlo,Consolas,monospace;margin:0}
+.spv{background:var(--bg);border-radius:10px;padding:8px;justify-self:start;max-width:100%}
+.spvh b{white-space:nowrap}
+.spvh{display:flex;gap:8px;align-items:center;font-size:.85rem;margin-bottom:5px;min-height:20px}
+.spg{display:inline-flex;gap:2px}
+.spg button{margin:0;padding:0 8px;white-space:nowrap;font-size:.75rem;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.spg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.stabs{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--card)}
+.stabs button{margin:0;padding:5px 16px;font-size:1rem;font-weight:600;border-radius:999px;background:transparent;color:var(--muted);border:0;box-shadow:none;min-width:0}
+.stabs button.on{background:var(--acc);color:#fff}
+.sprev{display:block;width:auto;max-width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;background:#fff;border:1px solid var(--line);border-radius:4px}
+.sdesc{font-size:.8rem;color:var(--muted);margin-top:5px}
+.slist{list-style:none;counter-reset:s;margin:0;display:grid;gap:2px}
+.slist li{counter-increment:s;display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:4px 6px 4px 34px;position:relative;border-radius:8px;cursor:pointer}
+.slist li::before{content:counter(s);position:absolute;left:6px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;background:var(--chip);text-align:center;font:600 .8rem/22px system-ui,sans-serif;color:var(--muted)}
+.slist li.on{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.slist li.on::before{background:var(--acc);color:#fff}
+.slist select{margin:0;padding:4px 6px;font-size:.88rem;max-width:100%;min-width:0}
+.slist li{min-width:0}
+.slist .sc{flex:1 1 200px;min-width:0}
+.slist .sp,.slist .sp2{flex:0 1 auto}
+.sd{display:flex;gap:3px;align-items:center;font-size:.82rem;white-space:nowrap}
+.sbtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sbtns button{margin:0}
+.sbtns .button_del{padding:5px 14px}
+.sbtns button:disabled{opacity:.4;cursor:default}
+.smove{display:flex;gap:2px;margin-left:auto}
+.smove .ti{font-size:1.1rem;padding:2px 8px}
+.sopt{display:flex;flex-wrap:wrap;gap:6px 16px;padding-top:8px;border-top:1px solid var(--line);font-size:.85rem}
+.sopt label{display:flex;gap:6px;align-items:center;min-width:0;max-width:100%}
+.sopt select{min-width:0;flex:1 1 auto;margin:0}
+.sopt input[type=number]{width:5em;margin:0}
+.swarn{color:var(--bad);font-size:.85rem;margin:0}
+.bad{color:var(--bad)}
+.ok{color:var(--acc2)}
+.ssave{position:sticky;bottom:calc(var(--wxh,0px) + 8px);display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 8px;box-shadow:0 2px 10px #0002;width:max-content;max-width:100%}
+.ssave .btn{margin:0;padding:7px 24px}
+@media(min-width:760px){.scard{grid-template-columns:minmax(0,1fr) auto;column-gap:18px;align-items:start}
+.scard>*{grid-column:1}.scard>.spv{grid-column:2;grid-row:1/span 5;position:sticky;top:56px}.scard>.sopt{grid-column:1/-1}}
+@media(max-width:520px){.sbtns .btn,.sbtns .button_del{padding:5px 12px;font-size:.85rem}.srem .n{display:none}}
+.shb{display:flex;align-items:center;gap:6px;margin-left:auto}
+.sflt{background:none;border:1px solid var(--acc);color:var(--acc);border-radius:12px;font-size:.78rem;padding:1px 10px;cursor:pointer}
+.sflt.on{background:var(--acc);color:#fff}
+.slist li{flex-wrap:nowrap;overflow-x:auto}
+.slist .sc{flex:1 1 120px;min-width:90px;max-width:240px}
+.slist .spx{flex:0 1 auto;max-width:125px}
+.slist .sst{flex:0 0 auto}
+.sx{flex:0 0 auto;margin:0;padding:2px 5px;font-size:.9rem;line-height:1.2;border-radius:6px;background:transparent;color:var(--acc);border:1px solid transparent;box-shadow:none;min-width:0}
+.sx:hover:not(:disabled){border-color:var(--acc)}
+.sx:disabled{color:var(--muted);opacity:.7}
+.stgs{display:flex;gap:2px;flex:0 0 auto}
+.stg{margin:0;padding:2px 0;width:24px;text-align:center;font-weight:600;font-size:.78rem;border-radius:6px;background:var(--chip);color:var(--muted);border:1px solid var(--line);box-shadow:none;min-width:0}
+.stg.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.stg:disabled{opacity:.55}
+.sfld{display:flex;align-items:center;flex:0 1 auto;min-width:0}
+@media (max-width:640px){.slist li{flex-wrap:wrap;overflow-x:visible;row-gap:4px}.slist .sc{flex:1 1 140px;max-width:none}.slist .sp,.slist .sp2{flex:1 1 100%;max-width:none}
+.slist .sfld{flex:1 1 calc(100% - 40px)}.slist .sfld .spx{flex:1 1 auto;max-width:none}.slist .sx{flex:0 0 32px;text-align:center}.slist .splus{margin-left:auto;padding:4px 14px}.slist li::before{top:6px;margin-top:0}}
+.sxx,.splus{margin:0 0 0 2px;padding:2px 7px;font-size:.85rem;line-height:1.2;border-radius:6px;background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none;min-width:0}
+.splus{color:var(--acc);border-color:var(--acc)}
 )=====";
 const char app_js[] PROGMEM = R"=====(var $=function(i){return document.getElementById(i)},P=location.pathname;
 // Day/night: automatic (follows the device), light or dark; remembered.
@@ -357,6 +422,166 @@ var rf=function(){var w=box.querySelector('.rwrap');if(!w)return;var wx=$('wx'),
 resLoad(function(i,n){box.innerHTML='<p class="sub">Reading session '+i+' of '+n+'… (only the first time)</p>'},function(r){R=r;u=resUnit(R);draw()})}
 var MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 window.addEventListener('DOMContentLoaded',function(){if($('res'))resPage()});
+// Screens tab: stat and speed screens (firmware Screen_def.h)
+var SPAR=['1s','2s','10s','0.5h','1h','100m','250m','500m','NM','Alfa','Trk'],
+SDIST=['100m','250m','500m','NM','Alfa'],
+LVAR=['act','run','max','avg','min'],LVARN={act:'current',run:'this run',max:'session best',avg:'average top 5',min:'5th of top 5'},
+LEXT=['dist','rdist','gate','exit','tdis','ttime','clock','auto'],LEXTN={auto:'Automatic: 10s run \u21c4 avg, NM after 1852 m, distance every 10 km',dist:'Distance total (km)',rdist:'Distance this run (m)',gate:'Alfa gate',exit:'Alfa exit',tdis:'Track: distance to the line',ttime:'Track: time',clock:'Clock'},
+LDEF={'1':'auto: 10s run \u21c4 avg, gate \u21c4 exit, Alfa \u21c4 Alfa max, NM run \u21c4 max, distance','2':'10s run \u21c4 10s avg','3':'gate \u21c4 exit, then Alfa \u21c4 Alfa max','4':'NM run \u21c4 NM max','5':'distance','6':'2s max \u21c4 10s max','7':'500m run \u21c4 500m max (Alfa after a jibe)','8':'1h act \u21c4 1h max (Alfa after a jibe)','9':'auto: 10s, NM, 1h act \u21c4 max, Alfa','A':'2s run \u21c4 2s max','B':'2s run \u21c4 2s max','C':'speed only','D':'clock','E':'clock','F':'track distance \u21c4 time'},
+FNAME=['font 0','font 1','large','large','large + bar'],
+CPART={'1s':'1','2s':'2','10s':'X','0.5h':'T','1h':'H','100m':'C','250m':'Q','500m':'D','NM':'N','Alfa':'A','Trk':'K',dist:'S',rdist:'R',gate:'G',exit:'E',tdis:'L',ttime:'P',clock:'O',auto:'U'},
+// Old large screens (code + l/b) become L screens with the values they showed.
+LCONV={'1':['auto'],'9':['auto'],'2':['10s.run','10s.avg'],'3':['Alfa.run','Alfa.max'],'4':['NM.run','NM.max'],'5':['dist'],'6':['2s.max','10s.max'],'7':['500m.run','500m.max'],'8':['1h.act','1h.max'],'A':['2s.run','2s.max'],'B':['2s.run','2s.max'],'C':[],'D':['clock'],'E':['clock'],'F':['tdis','ttime']},
+CVAR={act:'c',run:'r',max:'m',avg:'a',min:'l'},
+STAT={'1':'2 s + 10 s: best, 5th, average','2':'Distance, NM, 0.5 h / 1 h, Alfa','3':'Best 100 m, 250 m, 500 m, Alfa','4':'Runs overview: average + 5 best','5':'Top 5','6':'Dashboard: everything at once','7':'Graph of the runs','8':'Top 5','9':'Top 5','A':'Top 5','B':'2 s + 10 s: last, best, average','C':'Track details','D':'Top 5 track (1-5)','E':'Top 5 track (6-10)','F':'Top 5','G':'Top 5','H':'Last run: 100 m, 250 m, 500 m, Alfa','I':'Best 1 s, 2 s, 10 s, NM','J':'Last run: 1 s, 2 s, 10 s, NM','K':'Distance + average 2 s, 10 s, 500 m'},
+SPEED={'1':'Auto: 10 s run, Alfa, NM, distance','2':'Run + average of the 5 best','3':'Alfa 500 (gate, exit)','4':'NM: best + current','5':'Distance','6':'Two bests side by side','7':'500 m (+ Alfa after a jibe)','8':'1 hour (+ Alfa after a jibe)','9':'Auto: 10 s, NM, 1 h, Alfa','A':'This run + session best','B':'This run + session best + distance','C':'Speed only','D':'Speed + bar on top','E':'Speed + bar on top','F':'Track: distance to the line','L':'Large'},
+STOP5={'5':'Alfa','8':'500m','9':'10s','A':'2s','F':'100m','G':'NM'};
+var TOP5C={'Alfa':'5','500m':'8','10s':'9','2s':'A','100m':'F','NM':'G'},
+STB=[['T:top5','Top 5 (choose parameter)'],['T:graph','Graph (choose parameter)'],['T:runs','Runs overview'],['T:dash','Dashboard']],
+SPB=['1','2','6','A','B','C'],TCODE={top5:'9',graph:'7',runs:'4',dash:'6'};
+function stTpl(c){if(STOP5[c])return 'T:top5';if(c=='7')return 'T:graph';if(c=='4')return 'T:runs';if(c=='6')return 'T:dash';return c}
+function setTop5(e,p){if(TOP5C[p]){e.c=TOP5C[p];e.p1=''}else{e.c='9';e.p1=p}}
+function scrDef(stat,c){if(stat){if(STOP5[c])return STOP5[c];if(c=='4'||c=='7')return '10s';return ''}if(c=='2'||c=='A'||c=='B')return c=='2'?'10s':'2s';if(c=='6')return '2s';return ''}
+function scrOk(stat,c,p,second,large){if(!p)return true;if(large)return !stat;var q=pPart(p);if(LEXT.indexOf(q)>=0)return false;return scrOk0(stat,c,q,second)}
+var SCRD={font:0};  // screens.json of the page (speed_large_font decides screens without letters)
+// Template of a speed screen: its letters l/b/t, or else speed_large_font (0 = bt, 1 = b, 2 = l, 4 = lb).
+// speed_screen_time: 0 (magnet only) or a multiple of param_interval, at least two values long.
+function scrStimes(p,cur){var b=p>0?p:1,o=[0];for(var t=p>0?2*p:1;t<=Math.max(120,cur||0);t+=b)o.push(t);return o}
+function scrSnap(D,p){var o=scrStimes(p,D.stime);if(o.indexOf(D.stime)>=0)return false;var n=o.filter(function(t){return t>=D.stime})[0];D.stime=n==null?o[o.length-1]:n;return true}
+function scrSty(e){var f=SCRD.font;return e.set?{L:e.L,B:e.B,T:e.T}:{L:f>=2,B:f<=1||f==4,T:f==0}}
+function scrLarge(e){return scrSty(e).L}
+function scrToL(e){var y=scrSty(e),a=scrPs(e),c=e.c;if(c!='L'){if(!a.length)a=(LCONV[c]||[]).slice();else if(c=='6'&&a.length<=2&&a.every(scrPlain))a=[a[0]+'.max',(a[1]||'10s')+'.max'];
+else if(a.length==1&&scrPlain(a[0])&&'2AB'.indexOf(c)>=0)a=[a[0]+'.run',a[0]+(c=='2'?'.avg':'.max')];if('13789'.indexOf(c)>=0)e.al=true}
+e.c='L';e.set=true;e.L=true;e.B=y.B;e.T=false;scrSetPs(e,a.slice(0,4));if(y.T)scrClock(e,true)}
+// Large: the clock is a visible alternating value (also after Auto, or after the default 10s run / avg).
+function scrClock(e,on){var a=scrPs(e),i=a.indexOf('clock');if(on&&i<0&&a.length<4){if(!a.length&&e.c=='L')a=['10s.run','10s.avg'];a.push('clock')}if(!on&&i>=0)a.splice(i,1);e.T=false;scrSetPs(e,a)}
+function scrToN(e){var a=scrPs(e);e.set=true;e.L=false;e.B=scrSty(e).B;e.T=a.indexOf('clock')>=0||e.T;if(a[0]=='auto'){e.c='1';e.al=false;scrSetPs(e,[])}else{var p=a.map(pPart).filter(function(x){return SPAR.indexOf(x)>=0})[0]||'';e.c='2';scrSetPs(e,p&&p!='10s'?[p]:[])}}
+function scrBar(e){return scrSty(e).B}
+function scrLName(x){return LEXTN[x]||x.replace(/\.(act|run|max|avg|min)$/,' $1')}
+function scrPs(e){return [e.p1,e.p2,e.p3,e.p4].filter(function(x){return x})}
+function scrSetPs(e,a){e.p1=a[0]||'';e.p2=a[1]||'';e.p3=a[2]||'';e.p4=a[3]||''}
+function scrPlain(x){return x.indexOf('.')<0&&SPAR.indexOf(x)>=0}
+// Number of alternating values of a large speed screen (as fillLargeSpeed in E_paper.cpp).
+function scrCount(e){var a=scrPs(e);var n=a.length;if(a[0]=='auto')n=1+a.length;else if(!n)n=e.c=='C'?0:'5DE'.indexOf(e.c)>=0?1:2;else if(e.c=='6'&&n<=2&&a.every(scrPlain))n=2;else if(n==1&&scrPlain(a[0])&&'2AB'.indexOf(e.c)>=0)n=2;
+return Math.min(4,n+(e.set&&e.T&&a.indexOf('clock')<0?1:0))}
+function scrLOpts(sel,first){var h=first?'<optgroup label="Automatic"><option value="auto" title="'+LEXTN.auto+'"'+(sel=='auto'?' selected':'')+'>Auto</option></optgroup>':'',S={dist:'distance',rdist:'run distance',gate:'gate',exit:'exit',tdis:'line distance',ttime:'track time',clock:'clock'};SPAR.forEach(function(p){h+='<optgroup label="'+p+'">'+LVAR.filter(function(v){return p!='Trk'||(v!='act'&&v!='run')}).map(function(v){return '<option value="'+p+'.'+v+'" title="'+LVARN[v]+'"'+(sel==p+'.'+v?' selected':'')+'>'+p+' '+v+'</option>'}).join('')+'</optgroup>'});
+return h+'<optgroup label="Other">'+LEXT.filter(function(x){return x!='auto'}).map(function(x){return '<option value="'+x+'" title="'+LEXTN[x]+'"'+(sel==x?' selected':'')+'>'+S[x]+'</option>'}).join('')+'</optgroup>'}
+function scrOk0(stat,c,p,second){if(!p)return true;if(stat){if(second)return false;if(STOP5[c]||c=='4')return true;if(c=='7')return p!='0.5h'&&p!='1h'&&p!='Trk';return false}
+if(p=='Trk')return false;if(c=='6')return true;if(second)return false;return c=='2'||c=='A'||c=='B'}
+// Compact notation (Screen_def.h): "2rXm" = 2s.run + 10s.max. Returns the long names, or null.
+function scrCompact(t){var P={},V={},o=[],i=0;for(var k in CPART)P[CPART[k]]=k;for(var k in CVAR)V[CVAR[k]]=k;t=(t||'').replace(/\s/g,'');if(!t)return null;
+while(i<t.length){var p=P[t[i++]];if(!p)return null;if(i<t.length&&/[a-z]/.test(t[i])){var v=V[t[i++]];if(!v||SPAR.indexOf(p)<0)return null;p+='.'+v}o.push(p)}return o}
+function scrCode(x){if(!x)return '';var m=/^(.*)\.(act|run|max|avg|min)$/.exec(x);return m?CPART[m[1]]+CVAR[m[2]]:CPART[x]||''}
+function pPart(x){return (x||'').replace(/\.(act|run|max|avg|min)$/,'')}
+function scrPar(t){t=(t||'').trim();var v='',i=t.lastIndexOf('.');if(i>0&&LVAR.indexOf(t.slice(i+1).toLowerCase())>=0){v=t.slice(i+1).toLowerCase();t=t.slice(0,i)}var p=scrPar1(t);return p?p+(v&&SPAR.indexOf(p)>=0?'.'+v:''):''}
+function scrPar1(t){t=(t||'').trim().toLowerCase();if(LEXT.indexOf(t)>=0)return t;if(t=='klok'||t=='time')return 'clock';var al={'30m':'0.5h','30min':'0.5h','1800s':'0.5h','.5h':'0.5h','1/2h':'0.5h','½h':'0.5h','60m':'1h','3600s':'1h','1852m':'NM','mile':'NM','alpha':'Alfa','alp':'Alfa','track':'Trk'};if(al[t])return al[t];for(var i=0;i<SPAR.length;i++)if(SPAR[i].toLowerCase()==t)return SPAR[i];return ''}
+function scrParse(s,stat){var out=[],i=0;s=s||'';while(i<s.length){var c=s[i++];if(!/[1-9A-Z]/.test(c))continue;var e={c:c,p1:'',p2:'',p3:'',p4:'',d:false,set:false,L:false,B:false,T:false,al:false},arr=[];
+function sty(){var j=i;while(s[j]==' ')j++;if(!stat&&/[lbtna]/.test(s[j]||'')){var t='';while(/[lbtna ]/.test(s[j]||''))t+=s[j++];if(/[lbtn]/.test(t)){e.set=true;e.L=t.indexOf('l')>=0;e.B=t.indexOf('b')>=0;e.T=t.indexOf('t')>=0};if(t.indexOf('a')>=0)e.al=true;i=j}}
+sty();var j=i;while(s[j]==' ')j++;if(s[j]=='('){var k=s.indexOf(')',j),raw=s.slice(j+1,k<0?s.length:k),cp=scrCompact(raw);arr=(cp||raw.split(',').map(scrPar)).slice(0,4);i=k<0?s.length:k+1}
+sty();
+if(!stat&&c=='L'){e.set=true;e.L=true}
+var L=!stat&&scrLarge(e);if(L){var m=[];arr.forEach(function(x){if(x&&m.length<4&&scrOk(stat,c,x,m.length==1,L))m.push(x)});scrSetPs(e,m)}
+else{if(arr[0]&&scrOk(stat,c,arr[0],false,L))e.p1=pPart(arr[0]);if(arr[1]&&scrOk(stat,c,arr[1],true,L))e.p2=pPart(arr[1])}
+if(L&&c!='L')scrToL(e);else if(c=='L'&&e.T)scrClock(e,true);
+j=i;while(s[j]==' ')j++;if(s[j]=='d'){i=j+1;if(stat&&STOP5[c])e.d=true}out.push(e)}return out}
+function scrStr(L,stat){return L.map(function(e){var y=scrSty(e);return e.c+(e.c=='L'?(e.B?'b':'')+(e.T?'t':''):!stat&&!(y.B&&y.T&&!y.L)?((y.L?'l':'')+(y.B?'b':'')+(y.T?'t':'')||'n'):'')+(e.al?'a':'')+(e.p1||e.p2?'('+scrCode(e.p1||scrDef(false,e.c))+scrCode(e.p2)+scrCode(e.p3)+scrCode(e.p4)+')':'')+(e.d?'d':'')}).join('')}
+function scrDesc(stat,e){var n=(stat?STAT:SPEED)[e.c]||'?',p=e.p1||scrDef(stat,e.c);
+if(stat){if(STOP5[e.c])return 'Top 5 '+p+(e.d?', then ranks 6-10':'')+' (best runs with time)';if(e.c=='4')return 'Runs overview '+p+': average + 5 best';if(e.c=='7')return 'Graph of the '+p+' runs, 5 best numbered'+(SDIST.indexOf(p)>=0?' (starts empty when newly chosen)':'');return n}
+if(scrLarge(e)){var a=scrPs(e),t;if(a.length&&scrCount(e)==a.length)t=a.map(scrLName).join(' \u21c4 ');else if(a.length)t=a.join(', ')+', as on font 0';else t=LDEF[e.c]||'10s run \u21c4 10s avg';return (scrBar(e)?'Large + bar: ':'Large: ')+t}
+if(e.c=='2')return p+': this run + average of the 5 best';if(e.c=='6')return 'Best '+(e.p1||'2s')+' and best '+(e.p2||'10s')+' side by side';if(e.c=='A'||e.c=='B')return p+': this run + session best'+(e.c=='B'?' + distance':'');return n}
+function scrPage(){var box=$('scr');if(!box)return;var D,lists={},dirty=false,last='',sel={},page={},ver=Date.now(),SA={},barCustom=false;
+var KEYS=[['speed_screen',false,'Speed screens','While sailing; the magnet or button switches between them.'],
+['stat_screen',true,'Stat screens','While you are slower than stat_speed, shown one after another. The pictures are drawn by the logger itself with the values of this session (empty before the first run).'],['gpio12_screen',true,'GPIO12 screens','Shown after each push of the GPIO12 button.']];
+function opt(v,t,s){return '<option value="'+v+'"'+(v==s?' selected':'')+'>'+t+'</option>'}
+function cur(key){var L=lists[key];if(sel[key]==null||sel[key]>=L.length)sel[key]=0;return sel[key]}
+function prev(key,stat){var i=cur(key),e=lists[key][i],pg=e.d?(page[key]||0):0;
+var u='/preview?k='+(stat?'stat':'speed')+'&s='+encodeURIComponent(scrStr([e],stat))+(stat?'':'&f='+D.font)+'&p='+pg+'&v='+ver;
+return '<div class="spv" style="width:'+(D.pw+18)+'px"><div class="spvh"><b>Screen '+(i+1)+'</b>'+(e.d?'<span class="spg"><button class="'+(pg?'':'on')+'" data-p="0">1-5</button><button class="'+(pg?'on':'')+'" data-p="1">6-10</button></span>':'')+'</div>'+
+(function(){var n=!stat&&scrLarge(e)?scrCount(e):1;return '<img class="sprev" width="'+D.pw+'" height="'+D.ph+'" alt="" data-src="'+u+(n>1?'&ph=0" data-n="'+n+'" data-u="'+u+'"':'"')+'>'+(n>1?'<div class="sdesc sph">1 / '+n+' \u00b7 alternates every '+D.pint+' s</div>':'')})()+'<div class="sdesc">'+scrDesc(stat,e)+(!stat&&(e.al||'1789'.indexOf(e.c)>=0)?' \u00b7 Alfa priority':'')+'</div></div>'}
+function card(k){var key=k[0],stat=k[1],L=lists[key],max=key=='stat_screen'?D.max[0]:D.max[1],code=scrStr(L,stat),s=cur(key);
+var h='<div class="card scard" data-k="'+key+'"><div class="shead"><h4>'+k[2]+'</h4><span class="shb">'+(stat?'<button class="sflt'+(SA[key]?' on':'')+'" title="Show all screen types">Filter</button>':'')+'<button class="ti sinfo-b" title="Info">&#9432;</button></span></div><p class="sub sinfo hide">'+k[3]+'</p>';
+h+='<div class="scode"><input class="scin" value="'+code+'" maxlength="'+max+'" aria-label="'+key+'" spellcheck="false"><span class="sub'+(code.length>max?' bad':'')+'">'+code.length+'/'+max+'</span></div>';
+h+=prev(key,stat)+(stat?'':'<p class="sub" style="margin:0">Rows come one after another (magnet / button, or every speed_screen_time s). Values with \u21c4 alternate on one screen every param_interval s; click \u21c4 to swap two values. </p>')+'<ol class="slist">';
+L.forEach(function(e,i){var pars=SPAR.filter(function(p){return scrOk(stat,e.c,p,false)}),tv=stat?stTpl(e.c):e.c,tt=stat&&!SA[key]&&/^T:(top5|graph|runs)$/.test(tv)?tv.slice(2):'',ops;
+if(SA[key])ops=Object.keys(stat?STAT:SPEED).map(function(c){return [c,c+' \u00b7 '+(stat&&STOP5[c]?'Top 5 (default '+STOP5[c]+')':(stat?STAT:SPEED)[c])]});
+else{ops=stat?STB.slice():SPB.map(function(c){return [c,c+' \u00b7 '+SPEED[c]]});if(!ops.some(function(o){return o[0]==tv}))ops.push([tv,tv+' \u00b7 '+(stat?STAT:SPEED)[tv]])}
+h+='<li data-i="'+i+'"'+(i==s?' class="on"':'')+'>';var lg=!stat&&scrLarge(e);
+if(!stat){var y=scrSty(e),ab=!lg&&'1789'.indexOf(e.c)>=0,a0=scrPs(e),tg=function(k,on,ti,dis){return '<button type="button" class="stg'+(on?' on':'')+'" data-t="'+k+'" title="'+ti+'"'+(dis?' disabled':'')+'>'+k+'</button>'};
+h+='<span class="stgs">'+tg('L',y.L,'Large: large speed, one value in the corner (the values decide what is shown)')+tg('B',y.B,'Bar: progress bar')+tg('T',lg?a0.indexOf('clock')>=0||y.T:y.T,lg?'Time: the clock alternates with the values':'Time: clock above the speed (font 0); off: larger values (font 1)')+tg('A',e.al||ab||(!lg&&e.c=='3'),ab||(!lg&&e.c=='3')?'Alfa: built in on this screen':'Alfa: after a jibe gate / exit and the Alfa result',ab||(!lg&&e.c=='3'))+'</span>'}
+if(!lg)h+='<select class="sc">'+ops.filter(function(o){return o[0]!='L'}).map(function(o){return opt(o[0],o[1],SA[key]?e.c:tv)}).join('')+'</select>';
+if(tt){var pc=TCODE[tt];h+='<select class="sp" data-t="'+tt+'">'+SPAR.filter(function(p){return scrOk(true,pc,p,false)}).map(function(p){return opt(p,p,e.p1||(tt=='top5'?STOP5[e.c]:'10s'))}).join('')+'</select>'}
+else if(lg){var a=scrPs(e);if(e.pend&&a.length&&a.length<4)a=a.concat(['']);
+for(var k=0;k<Math.max(1,a.length);k++){if(k)h+='<button type="button" class="sx" data-n="'+k+'" title="Swap these two values (they alternate every '+D.pint+' s in this order)"'+(a[k-1]=='auto'||!a[k]?' disabled':'')+'>\u21c4</button>';
+h+='<span class="sfld"><select class="spx" data-n="'+k+'">'+(k==0&&!a[0]?opt('','10s run \u21c4 avg',''):k&&!a[k]?opt('','choose\u2026',''):'')+scrLOpts(a[k]||'',k==0)+'</select>'+(a.length>1?'<button type="button" class="sxx" data-n="'+k+'" title="Remove this value">\u00d7</button>':'')+'</span>'}
+if(a.length&&a[a.length-1]&&a.length<4&&a[0]!='auto')h+='<button type="button" class="splus" title="Add an alternating value">+</button>'}
+else if(pars.length)h+='<select class="sp">'+opt('','default ('+scrDef(stat,e.c)+')',e.p1)+pars.map(function(p){return opt(p,p,e.p1)}).join('')+'</select>';
+if(!stat&&e.c=='6'&&!scrLarge(e))h+='<select class="sp2">'+opt('','default (10s)',e.p2)+pars.map(function(p){return opt(p,p,e.p2)}).join('')+'</select>';
+if(stat&&STOP5[e.c])h+='<label class="sd" title="Also ranks 6-10"><input type="checkbox"'+(e.d?' checked':'')+'>6-10</label>';
+h+='</li>'});
+h+='</ol><div class="sbtns"><button class="btn sadd">+ Add screen</button><button class="button_del srem"'+(L.length<2?' disabled':'')+'>&minus; Remove<span class="n"> screen '+(s+1)+'</span></button><span class="smove"><button class="ti su" title="Move up"'+(s==0?' disabled':'')+'>&#8593;</button><button class="ti sdn" title="Move down"'+(s==L.length-1?' disabled':'')+'>&#8595;</button></span></div>';
+if(stat){var g={};L.forEach(function(e){if(e.c=='7'&&SDIST.indexOf(e.p1)>=0)g[e.p1]=1});if(Object.keys(g).length>D.graphs)h+='<p class="swarn">At most '+D.graphs+' graphs of distances or Alfa; the others show 10 s.</p>'}
+if(key=='stat_screen')h+='<div class="sopt"><label>Stat_screens_time <input type="number" id="s-time" min="0" max="10" value="'+D.time+'"> s</label><label>stat_speed <input type="number" id="s-sspeed" min="0" max="10" value="'+D.sspeed+'"> m/s</label></div>';
+if(key=='speed_screen'){var many=L.length>1,alt=L.some(function(e){return scrLarge(e)&&scrCount(e)>1}),bar=L.some(function(e){return scrBar(e)}),pe=alt?D.pint:0,o='';
+// Only what matters for these screens: rotation with 2+ screens, param_interval with alternating values, bar length with a bar.
+if(many){if(scrSnap(D,pe))dirty=true;o+='<label>speed_screen_time <select id="s-stime" title="0: only the magnet / button'+(alt?'; otherwise a multiple of param_interval, at least 2 values long':'')+'">'+scrStimes(pe,D.stime).map(function(t){return opt(t,t?t+' s':'0 \u00b7 magnet only',D.stime)}).join('')+'</select></label>'}
+if(alt)o+='<label>param_interval <input type="number" id="s-pint" min="0" max="60" value="'+D.pint+'"> s</label>';
+if(bar)o+='<label>Bar <select id="s-barp">'+[100,250,500,1852].map(function(m){return opt(m,m==1852?'1 NM (1852 m)':m+' m',D.bar)}).join('')+opt('c','other distance...',[100,250,500,1852].indexOf(D.bar)<0||barCustom?'c':'')+'</select> <input type="number" id="s-bar" min="100" max="10000" value="'+D.bar+'" style="width:5em'+([100,250,500,1852].indexOf(D.bar)<0||barCustom?'':';display:none')+'"></label>';
+h+='<div class="sopt">'+o+'<p class="sub">L = large, one value in the corner; B = bar; T = time; A = Alfa priority.'+(alt?' Values with \u21c4 alternate every param_interval s.':'')+(many?' speed_screen_time &gt; 0: the speed screens rotate automatically and Alfa gets priority; 0: only the magnet / button.':'')+(bar?' The bar fills over this distance; screens 3 (250 m), 7 (500 m), 8 (1 h) and values with a distance or time use their own.':'')+'</p></div>'}
+return h+'</div>'}
+// Sub pages Speed / Stats (/ GPIO12): the heading becomes a switch, only that list is shown; Save saves all.
+var TABS=[['speed_screen','Speed'],['stat_screen','Stats'],['gpio12_screen','GPIO12']],tab='speed_screen';try{tab=localStorage.getItem('scrTab')||tab}catch(x){}
+function tabs(){var fh=document.querySelector('.fhead h3');if(!fh)return;var T=TABS.filter(function(t){return t[0]!='gpio12_screen'||D.gpioOn});if(!T.some(function(t){return t[0]==tab}))tab=T[0][0];
+fh.innerHTML='<span class="stabs">'+T.map(function(t){return '<button type="button" data-k="'+t[0]+'"'+(t[0]==tab?' class="on"':'')+'>'+t[1]+'</button>'}).join('')+'</span>';
+fh.querySelectorAll('button').forEach(function(b){b.onclick=function(){tab=b.dataset.k;try{localStorage.setItem('scrTab',tab)}catch(x){}draw();window.scrollTo(0,0)}})}
+function draw(){var h='';tabs();KEYS.forEach(function(k){if(k[0]==tab&&(k[0]!='gpio12_screen'||D.gpioOn))h+=card(k)});
+h+='<div class="ssave"><button class="btn" id="s-save">Save</button><span id="s-msg" class="sub">'+(dirty?'Not saved yet':last)+'</span></div>';box.innerHTML=h;
+box.querySelectorAll('.scard').forEach(function(c){var key=c.dataset.k,stat=key!='speed_screen',L=lists[key];
+function ch(){dirty=true;draw()}
+var sf=c.querySelector('.sflt');if(sf)sf.onclick=function(){SA[key]=!SA[key];draw()};
+c.querySelector('.sinfo-b').onclick=function(){c.querySelector('.sinfo').classList.toggle('hide')};
+c.querySelectorAll('.spg button').forEach(function(b){b.onclick=function(){page[key]=+b.dataset.p;draw()}});
+c.querySelectorAll('li').forEach(function(li){var i=+li.dataset.i,e=L[i];
+li.addEventListener('click',function(ev){var t=ev.target.tagName;if(t=='SELECT'||t=='INPUT'||t=='OPTION'||t=='LABEL'||sel[key]==i)return;sel[key]=i;page[key]=0;draw()});
+li.addEventListener('change',function(){sel[key]=i},true);
+var sc=li.querySelector('.sc');if(sc)sc.onchange=function(){var v=this.value;
+if(v.indexOf('T:')==0){var t=v.slice(2),pp=e.p1||STOP5[e.c]||'';if(t=='top5')setTop5(e,pp||'10s');else if(t=='dash'){e.c='6';e.p1=''}else{e.c=TCODE[t];e.p1=scrOk(true,e.c,pp,false)?(pp=='10s'?'':pp):''}}
+else e.c=v;
+var L=!stat&&scrLarge(e);if(!scrOk(stat,e.c,e.p1,false,L))e.p1='';if(!scrOk(stat,e.c,e.p2,true,L))e.p2='';if(!L)e.p3=e.p4='';if(!(stat&&STOP5[e.c]))e.d=false;ch()};
+var p=li.querySelector('.sp');if(p)p.onchange=function(){var v=this.value,t=this.dataset.t;if(t=='top5')setTop5(e,v);else if(t)e.p1=v=='10s'?'':v;else e.p1=v;ch()};var p2=li.querySelector('.sp2');if(p2)p2.onchange=function(){e.p2=this.value;ch()};
+function setPs(a){scrSetPs(e,a.filter(Boolean));ch()}
+li.querySelectorAll('.spx').forEach(function(x){x.onchange=function(){var a=scrPs(e),k=+this.dataset.n;if(this.value){if(k<a.length)a[k]=this.value;else a.push(this.value)}else a.splice(k,1);e.pend=false;setPs(a)}});
+li.querySelectorAll('.sxx').forEach(function(x){x.onclick=function(){var a=scrPs(e),k=+this.dataset.n;if(k<a.length)a.splice(k,1);else e.pend=false;setPs(a)}});
+li.querySelectorAll('.sx').forEach(function(x){x.onclick=function(){var a=scrPs(e),k=+this.dataset.n;if(k<a.length&&a[k-1]!='auto'){var t=a[k-1];a[k-1]=a[k];a[k]=t;setPs(a)}}});
+var pl=li.querySelector('.splus');if(pl)pl.onclick=function(){e.pend=true;sel[key]=i;draw()};
+li.querySelectorAll('.stg').forEach(function(x){x.onclick=function(){var y=scrSty(e),k=this.dataset.t,a=scrPs(e);if(k=='A'){e.al=!e.al;ch();return}
+if(k=='L'){if(y.L)scrToN(e);else scrToL(e);ch();return}
+e.set=true;e.L=y.L;e.B=y.B;e.T=y.T;
+if(k=='B')e.B=!e.B;
+else if(k=='T'){if(!e.L)e.T=!e.T;else scrClock(e,a.indexOf('clock')<0)}
+ch()}});
+var d=li.querySelector('.sd input');if(d)d.onchange=function(){e.d=this.checked;page[key]=this.checked?1:0;ch()}});
+var s=cur(key);
+c.querySelector('.sadd').onclick=function(){var ne={c:stat?'9':'2',p1:'',p2:'',p3:'',p4:'',d:false,set:false,L:false,B:false,T:false,al:false};if(!stat&&scrLarge(ne))scrToL(ne);L.push(ne);sel[key]=L.length-1;page[key]=0;ch()};
+c.querySelector('.srem').onclick=function(){if(L.length>1){L.splice(s,1);sel[key]=Math.min(s,L.length-1);ch()}};
+c.querySelector('.su').onclick=function(){if(s>0){L.splice(s-1,0,L.splice(s,1)[0]);sel[key]=s-1;ch()}};
+c.querySelector('.sdn').onclick=function(){if(s<L.length-1){L.splice(s+1,0,L.splice(s,1)[0]);sel[key]=s+1;ch()}};
+c.querySelector('.scin').onchange=function(){var n=scrParse(this.value,stat);if(n.length){lists[key]=n;sel[key]=0;ch()}else draw()}});
+var bp=$('s-barp');if(bp)bp.onchange=function(){if(this.value=='c'){barCustom=true}else{barCustom=false;D.bar=+this.value}dirty=true;draw()};
+['s-time','s-sspeed','s-font','s-bar','s-stime','s-pint'].forEach(function(id){var x=$(id);if(x)x.onchange=function(){D[{'s-time':'time','s-sspeed':'sspeed','s-font':'font','s-bar':'bar','s-stime':'stime','s-pint':'pint'}[id]]=+this.value;dirty=true;if(id=='s-font'||id=='s-stime'||id=='s-pint')draw();else $('s-msg').textContent='Not saved yet'}});
+// Previews one after another: the logger draws them one at a time (a busy logger answers 503),
+// speed screen first, then the stat screens, then the other alternating values; retry twice.
+clearInterval(window.scrTmr);var seq=window.scrSeq=(window.scrSeq||0)+1,imgs=[].slice.call(box.querySelectorAll('img.sprev[data-src]')),cyc=box.querySelector('img.sprev[data-n]');
+function ld(img,src,done,tries){if(seq!=window.scrSeq)return;var t=new Image();t.onload=function(){if(seq!=window.scrSeq)return;if(img)img.src=src;done(true)};t.onerror=function(){if(seq!=window.scrSeq)return;if((tries||0)<2)setTimeout(function(){ld(img,src,done,(tries||0)+1)},700);else{if(img)img.alt='Preview not available';done(false)}};t.src=src}
+(function next(i){if(i<imgs.length){ld(imgs[i],imgs[i].dataset.src,function(){next(i+1)});return}if(!cyc)return;var nn=+cyc.dataset.n,pre=[cyc.dataset.src];
+(function more(k){if(k<nn){var u2=cyc.dataset.u+'&ph='+k;ld(null,u2,function(ok){if(ok)pre[k]=u2;more(k+1)});return}
+var ph=0;window.scrTmr=setInterval(function(){ph=(ph+1)%nn;if(pre[ph])cyc.src=pre[ph];var t=cyc.parentNode.querySelector('.sph');if(t)t.textContent=(ph+1)+' / '+nn+' \u00b7 alternates every '+D.pint+' s'},Math.max(1,D.pint||2)*1000)})(1)})(0);
+$('s-save').onclick=function(){var f=new URLSearchParams();f.set('stat',scrStr(lists.stat_screen,true));f.set('speed',scrStr(lists.speed_screen,false));if(D.gpioOn)f.set('gpio',scrStr(lists.gpio12_screen,true));
+f.set('time',D.time);f.set('sspeed',D.sspeed);f.set('font',D.font);f.set('stime',D.stime);f.set('pint',D.pint);f.set('bar',D.bar);var m=$('s-msg');m.textContent='Saving...';
+fetch('/screens',{method:'POST',body:f}).then(function(r){return r.json()}).then(function(j){m.textContent=j.msg;m.className=j.ok?'ok':'bad';if(j.ok){dirty=false;last=j.msg;setTimeout(load,800)}}).catch(function(){m.textContent='No answer from the logger';m.className='bad'})}}
+function load(){ver=Date.now();fetch('/screens.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){D=j;SCRD=j;lists.stat_screen=scrParse(j.stat,true);lists.speed_screen=scrParse(j.speed,false);lists.gpio12_screen=scrParse(j.gpio,true);
+lists.speed_screen.forEach(function(e){var y=scrSty(e);e.set=true;e.L=y.L;e.B=y.B;e.T=y.T});if(D.font){D.font=0;dirty=true;last='Converted from speed_large_font, not saved yet'}draw()}).catch(function(x){console.log(x&&x.stack);box.innerHTML='<p class="bad">Could not read the settings.</p>'})}
+window.addEventListener('beforeunload',function(ev){if(dirty){ev.preventDefault();ev.returnValue=''}});load()}
+window.addEventListener('DOMContentLoaded',function(){if($('scr'))scrPage()});
 )=====";
 
 //Config Part
@@ -428,16 +653,10 @@ void html_config(String& webpage){
   #endif
     //speed_screen
   webpage += "<tr>\n<td>speed_screen</td><td>\n";
-  webpage += "<input size='9' type='text' required name='speed_screen' value="+attr(config.speed_screen)+">\n";//input size 9
-  webpage += "</td><td>Speed_screens choice :  1=Auto switching between Run, Alfa & NM, 2=Run & NM, 3=Alfa, 4=NM, 5= Total distance, 6= 2s/10s, 7= Auto switching between Alfa & 500m, 8= Auto switching between Alfa & 1h, 9= Alfa, 1h, and good run. If more then 1 digit, toggle between separat digits : 841 toggle between 1,4 and 8 !</td>\n</tr>\n";  
-  //speed_large_font
-  webpage += "<tr><td>speed_large_font</td><td>\n<select id='speed_large_font' name='speed_large_font'>\n";
-  //Drop_down_menu(config.speed_large_font,4,"Giant_Font ON, no categories",webpage);
-  Drop_down_menu(config.speed_large_font,3,"No actual speed, only categories",webpage);
-  Drop_down_menu(config.speed_large_font,2,"Simon_Font ON, only speed",webpage);
-  Drop_down_menu(config.speed_large_font,1,"Large_Font ON, only run",webpage);
-  Drop_down_menu(config.speed_large_font,0,"Large_Font OFF,best of session + run",webpage);
-  webpage += "</select>\n</td><td>To choose the font sizes in the speed screen :<br> Large_Font OFF : first line small.<br>Large_FONT ON : first line medium.<br>Simon_Font ON : only speed & progress bar.</td>\n</tr>\n";  
+  webpage += "<input size='30' maxlength='64' type='text' required name='speed_screen' value="+attr(config.speed_screen)+">\n";
+  webpage += "</td><td>Speed_screens choice :  1=Auto switching between Run, Alfa & NM, 2=Run & NM, 3=Alfa, 4=NM, 5= Total distance, 6= 2s/10s, 7= Auto switching between Alfa & 500m, 8= Auto switching between Alfa & 1h, 9= Alfa, 1h, and good run. If more then 1 digit, toggle between separat digits : 841 toggle between 1,4 and 8 !<br>Optional parameter between brackets for screens 2, 6, A and B: 2(500m) = 500 m run / average, 6(500m,NM) = best 500 m / best NM, A(10s) = 10 s this run / session. Parameters: 1s 2s 10s 30m 1h 100m 250m 500m NM Alfa.<br>Template letters after the screen: l = large, b = bar, t = time (normal: font 0, without t font 1; large: the clock alternates), n = normal without bar/time, a = Alfa priority. Font 0 = bt, font 1 = b. Parameters compact, one character each: 1 2 X(10s) T(30min) H(1h) C(100m) Q(250m) D(500m) N(NM) A(Alfa) K(track) S(distance) R(run distance) G(gate) E(exit) L(line) P(track time) O(clock), optionally followed by c(current) r(run) m(max) a(avg) l(5th of top 5). Two parameters alternate. Example: 1b6l(2rXm)7b(DrDa). Max 64 characters. Easier: the <a href='/screens'>Screens</a> tab.</td>\n</tr>\n";  
+  //speed_large_font: only the default of speed screens without letters (set per screen with L/B/T)
+  webpage += "<input type='hidden' name='speed_large_font' value='"+String(config.speed_large_font)+"'>\n";
   //speed_screen_time + param_interval
   webpage += "<tr>\n<td>speed_screen_time</td><td>\n";
   webpage += "<input size='8' type='number' required name='speed_screen_time' min='0' max='600' value="+String(config.speed_screen_time)+" step='1'>\n";
@@ -451,8 +670,8 @@ void html_config(String& webpage){
   webpage += "</td><td>bar_length: Default length = 1852 m for 100% bar (=Nautical mile)</td>\n</tr>\n";
   //stat_screen
   webpage += "<tr>\n<td>stat_screen</td><td>\n";
-  webpage += "<input size='20' type='text' required name='stat_screen' value="+attr(config.stat_screen)+">\n";//input size 20
-  webpage += "</td><td>Stat_screens choice : every character shows the according stat_screen after each other</td>\n</tr>\n";  
+  webpage += "<input size='30' maxlength='64' type='text' required name='stat_screen' value="+attr(config.stat_screen)+">\n";
+  webpage += "</td><td>Stat_screens choice : every character shows the according stat_screen after each other.<br>Optional parameter between brackets: top 5 (5 8 9 A F G) any parameter, 9(500m) = top 5 500 m; 4(2s) = runs overview 2 s; 7(500m) = graph 500 m (1s 2s 10s 100m 250m 500m NM Alfa; max 3 distance/Alfa graphs). A lowercase d after a top 5 adds ranks 6-10: 9(Trk)d. Parameters: 1s 2s 10s 30m 1h 100m 250m 500m NM Alfa Trk, or compact 1 2 X T H C Q D N A K (9(D)d = top 5 500 m with 6-10). Max 64 characters. Easier: the <a href='/screens'>Screens</a> tab.</td>\n</tr>\n";  
   
   //Stat_screens_time
   webpage += "<tr>\n<td>Stat_screens_time</td><td>\n";
