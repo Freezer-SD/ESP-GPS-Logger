@@ -99,7 +99,8 @@ form.card,.fw{max-width:420px;margin:30px auto;text-align:center}
 .fhead{display:flex;align-items:center;gap:10px;margin:6px 0 4px}.fhead h3{margin:0}
 .fhead .nerd{border-color:var(--line);margin:0}.fhead .nerd svg{fill:var(--muted)}.fhead .nerd.on{background:var(--acc);border-color:var(--acc)}.fhead .nerd.on svg{fill:#fff}
 .selall{color:var(--muted);font-size:.9rem;cursor:pointer;display:flex;align-items:center;gap:3px;white-space:nowrap;flex:none}
-label.f{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500}label.f input{width:18px;height:18px;flex:none;accent-color:var(--acc)}
+label.f{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;cursor:pointer;font-weight:500}
+.bline{flex:0 0 100%;padding-left:26px;line-height:1.2}.bline .badge{margin:0;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}label.f input{width:18px;height:18px;flex:none;accent-color:var(--acc)}
 .badge{font-size:.72rem;background:var(--acc2);color:#fff;border-radius:6px;padding:0 6px;margin-left:4px}
 #actbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;grid-template-columns:repeat(4,minmax(0,104px));justify-content:center;gap:6px;padding:6px 10px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px #0000001f}
 #actbar button{margin:0;width:100%;padding:4px 4px;font-size:.78rem}#actbar button:disabled{opacity:.4;cursor:default;filter:none}
@@ -229,7 +230,13 @@ var h=hrs(s.storeH),f=mb(s.freeKB);chip('c-sd',M.sd=='mb'?f:h,0,(M.sd=='mb'?h+' 
 function showBat(){var s=S;if(!s)return;var p=s.batPct+' %',v=s.bat.toFixed(2)+' V';chip('c-bat',M.bat=='v'?v:p,0,(M.bat=='v'?p:v)+' \u00b7 click to switch')}
 function flip(k,a,b,f){M[k]=M[k]==a?b:a;try{localStorage.setItem('m-'+k,M[k])}catch(e){}f()}
 window.addEventListener('DOMContentLoaded',function(){$('c-sd').onclick=function(){flip('sd','h','mb',showSd)};$('c-bat').onclick=function(){flip('bat','pct','v',showBat)}});
-function status(){if(busy)return;fetch('/status.json').then(function(r){return r.json()}).then(function(s){S=s;
+// Auto upload: the label of the queued files follows the upload task; reload when a file is done.
+function upq(s){var q=document.querySelectorAll('.upq'),u=s.up;if(!q.length||!u)return;
+var t=u.busy?'uploading '+Math.round(u.bytes/1024)+' KB':'upload queued'+(u.msg&&!/^Uploaded/.test(u.msg)?' \u2013 '+u.msg:'');
+q.forEach(function(b,i){b.textContent=i?'upload queued':t;b.title=u.msg?'Last attempt: '+u.msg:'Waiting for the logger (checks every 10 s)'});
+if(/^(Uploaded|Rejected)/.test(u.msg)&&!u.busy&&(upq.was||upq.last!==undefined&&upq.last!=u.msg))location.reload();upq.last=u.msg;upq.was=u.busy;
+clearTimeout(upq.t);upq.t=setTimeout(function(){if(!document.hidden)status()},u.busy?3000:10000)}
+function status(){if(busy)return;fetch('/status.json').then(function(r){return r.json()}).then(function(s){S=s;upq(s);
 $('dev').textContent=s.name||'ESP-GPS-Logger';$('fw').textContent=s.fw+' \u00b7 '+s.display+' \u00b7 '+s.unit;
 chip('c-time',s.time||'--:--',0,s.date);
 var g=$('c-sig');if(s.wifi){g.querySelector('use').setAttribute('href','#i-wifi');chip('c-sig',s.wifi.ap?'AP':s.wifi.rssi+' dBm',0,s.wifi.ssid+' \u00b7 '+s.wifi.ip)}
@@ -330,7 +337,9 @@ if(!/\.[A-Za-z0-9]+$/.test(nn))nn+=o.replace(/^[^.]*/,'');if(/[\/\\]/.test(nn))r
 fetch('/fileop',{method:'POST',body:new URLSearchParams(Object.assign({act:act,files:l.join('\n')},extra))}).then(function(r){return r.json()}).then(function(j){
 if(j.skipped)alert(act=='rename'?'Rename failed (name in use or not allowed)':j.done+' done, '+j.skipped+' skipped');location.reload()}).catch(function(){alert('No answer from the logger')})}
 window.addEventListener('DOMContentLoaded',function(){var t=$('esplogger');if(!t||!t.classList.contains('filelist'))return;
-document.querySelectorAll('.sel').forEach(function(c){c.addEventListener('change',fmUpdate)});
+document.querySelectorAll('.sel').forEach(function(c){c.addEventListener('change',fmUpdate);var n=c.value;
+if(/\$\.gpy$/i.test(n))c.parentNode.insertAdjacentHTML('beforeend','<span class="bline"><small class="badge upq">upload queued</small></span>');
+else if(/!\.gpy$/i.test(n))c.parentNode.insertAdjacentHTML('beforeend','<span class="bline"><small class="badge" style="background:var(--bad)">rejected by server</small></span>')});
 $('selall').addEventListener('change',function(){var on=this.checked;document.querySelectorAll('.sel').forEach(function(c){c.checked=on&&c.closest('tr').style.display!='none'});fmUpdate()});
 $('actbar').addEventListener('click',function(e){var a=e.target.getAttribute('data-act');if(a)fmRun(a)});fmUpdate();addEventListener('resize',fmPos);fmTools()});
 function ext(v){var m=v.toLowerCase().match(/[$!]?\.([a-z0-9]+)$/);return m?m[1]:'other'}

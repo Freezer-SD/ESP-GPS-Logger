@@ -1245,7 +1245,7 @@ bool drawRuntime(Adafruit_GFX& g, int screen) {
       else if (upload_OK) st.set(line++, true, "Upload done");
       else if (upload_file_rejected) st.set(line++, true, "Error - File rejected!");
       else if (!apiKeyValid) st.set(line++, true, "Error - Invalid API key");
-      else if (auto_upload_time_out) st.set(line++, true, "Error - No connection");
+      else if (auto_upload_time_out) st.set(line++, true, uploadGeheugenFout ? "Error - No memory" : "Error - No connection");
       st.set(line++, !upload, "SSID: %s", SoftAP_connection ? "ESP32AP" : actual_ssid.c_str());
       if (SoftAP_connection) st.set(line++, false, "Password: password");
       st.set(line++, false, "http://%s", IP_adress.c_str());

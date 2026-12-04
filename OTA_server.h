@@ -1138,6 +1138,13 @@ String statusJson() {
        String(ubxMessage.navPvt.numSV) + ",\"fix\":" + String(ubxMessage.navPvt.fixType) + "}";
   if (ubxMessage.navPvt.fixType >= 2)  // position of the logger, 3 decimals (about 100 m), only for the weather bar
     j += ",\"pos\":{\"lat\":" + String(ubxMessage.navPvt.lat / 10000000.0f, 3) + ",\"lon\":" + String(ubxMessage.navPvt.lon / 10000000.0f, 3) + "}";
+#ifdef AUTO_UPLOAD_SPEEDSURF
+  // auto upload: busy, bytes sent and the last result, for the "upload queued" label in the file list
+  j += ",\"up\":{\"busy\":" + String(isUploading ? "true" : "false") + ",\"bytes\":" + String((unsigned)uploadBytes) + ",";
+  jsonText(j, "msg", uploadStatus);
+  j.remove(j.length() - 1);  // trailing comma
+  j += "}";
+#endif
   j += "}";
   return j;
 }
