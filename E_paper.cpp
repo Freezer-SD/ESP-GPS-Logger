@@ -1328,6 +1328,52 @@ void Update_screen(int screen) {
   refresh_started = millis();
 }
 
+// Web preview (Screens tab): draws one screen definition with the live data
+// into a 1-bit BMP. Returns the malloc'd BMP (caller frees) or nullptr.
+uint8_t* previewBmp(const ScreenDef& d, bool stat, int font, int phase, size_t& len) {
+  if (xSemaphoreTake(drawLock(), pdMS_TO_TICKS(5000)) != pdTRUE) return nullptr;
+  const ui::Panel& panel = displayIs266() ? ui::panel266() : ui::panel213();
+  GFXcanvas1* c = new GFXcanvas1(panel.width, panel.height);
+  uint8_t* bmp = nullptr;
+  if (c && c->getBuffer()) {
+    ui::setPanel(panel);
+    ui::setShift(0, SHIFT_RANGE);
+    c->fillScreen(1);
+    update_time();
+    const int oldFont = config.speed_large_font;
+    gPreviewDemo = true;
+    gPreviewPhase = phase;
+    if (stat) {
+      gStat = d;
+      drawStats(*c, d.code);  // STATS1..STATSK are the characters '1'..'K'
+    } else {
+      gSpeed = d;
+      if (font >= 0 && font <= 4) config.speed_large_font = font;
+      ui::SpeedScreen s;
+      fillSpeedScreen(s, speedField());
+      ui::drawSpeed(*c, s);
+    }
+    config.speed_large_font = oldFont;
+    gPreviewDemo = false;
+    gPreviewPhase = -1;
+    // BMP, 1 bit per pixel, rows top-down (negative height); bit 1 = white.
+    const int w = panel.width, h = panel.height, src = (w + 7) / 8, row = ((w + 31) / 32) * 4;
+    len = 62 + size_t(row) * h;
+    bmp = (uint8_t*)calloc(1, len);
+    if (bmp) {
+      auto put32 = [&](int at, int32_t v) { for (int i = 0; i < 4; i++) bmp[at + i] = uint8_t(v >> (8 * i)); };
+      bmp[0] = 'B'; bmp[1] = 'M';
+      put32(2, len); put32(10, 62); put32(14, 40); put32(18, w); put32(22, -h);
+      bmp[26] = 1; bmp[28] = 1; put32(34, row * h); put32(46, 2);
+      bmp[58] = bmp[59] = bmp[60] = 255;  // palette: 0 black, 1 white
+      for (int y = 0; y < h; y++) memcpy(bmp + 62 + y * row, c->getBuffer() + y * src, src);
+    }
+  }
+  delete c;
+  xSemaphoreGive(drawLock());
+  return bmp;
+}
+
 #endif
 
 // Screen_def.h
