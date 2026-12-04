@@ -38,7 +38,10 @@ const char html_header[] PROGMEM = R"=====(
 </div></nav>
 <main class="container">
 <div id="prog" class="hide"><div id="prog-t"></div><div class="pbar"><i id="prog-b"></i></div><div class="pbar all"><i id="prog-a"></i></div></div>
-<dialog id="fdlg"><h4>Show file types</h4><div class="fl"></div><div style="display:flex;gap:8px;margin-top:12px"><button data-f="ok">Show selected</button><button data-f="all" class="button_del">All types</button></div></dialog>
+<dialog id="fdlg"><h4>Show file types</h4><div class="fl"></div><h4 style="margin-top:14px">Posted</h4><div class="pf"><label>SpeedSurf.app<select data-p="S"><option value="">any</option><option value="y">posted</option><option value="n">not posted</option></select></label><label>GPS-Speedsurfing<select data-p="G"><option value="">any</option><option value="y">posted</option><option value="n">not posted</option></select></label></div><div style="display:flex;gap:8px;margin-top:12px"><button data-f="ok">Show selected</button><button data-f="all" class="button_del">Show all</button></div></dialog>
+<dialog id="post"><h4>Post session</h4><p class="sub">Selected .gpy files</p><button data-act="upload" id="p-ss">SpeedSurf.app</button><small id="p-ss-n"></small><form method="dialog"><button class="button_del">Cancel</button></form></dialog>
+<dialog id="dup"><h4 id="dup-t"></h4><p class="sub" id="dup-x"></p><button id="dup-new"></button><button id="dup-all" class="button_off"></button><form method="dialog"><button class="button_del">Cancel</button></form></dialog>
+<dialog id="tagd"><h4>Tag as posted</h4><p class="sub" id="tag-n"></p><div class="tr"><span><small class="pc pc-S"><b>S</b><i>S</i></small>SpeedSurf.app</span><button data-t="+S">Tag</button><button data-t="-S" class="button_del">Untag</button></div><div class="tr"><span><small class="pc pc-G">G</small>GPS-Speedsurfing</span><button data-t="+G">Tag</button><button data-t="-G" class="button_del">Untag</button></div><div class="tr"><span>Both</span><button data-t="+SG">Tag</button><button data-t="-SG" class="button_del">Untag</button></div><form method="dialog"><button class="button_off">Close</button></form></dialog>
 <dialog id="info"><h4 id="info-t"></h4><div id="info-x" style="margin-bottom:12px"></div><form method="dialog" style="text-align:right"><button>OK</button></form></dialog>
 )=====";
 const char app_css[] PROGMEM = R"=====(:root{color-scheme:light dark;--bg:#eef2f6;--card:#fff;--ink:#16212d;--muted:#66717e;--line:#dde3ea;--acc:#0a7cc2;--acc2:#0fa3a3;--bad:#c94848;--top:#fff;--top-ink:#16212d;--chip:#eef2f6;--wind:#0fa3a3;--r:14px}
@@ -107,6 +110,17 @@ label.f{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;cursor:pointer;
 #selcount{color:var(--muted);font-size:.88rem;white-space:nowrap}#selcount+.selall{margin-left:10px}
 dialog#post{border:0;border-radius:14px;padding:16px;width:min(92vw,360px);background:var(--card);color:var(--ink);box-shadow:0 10px 40px #0005;margin:auto}dialog#post::backdrop{background:#0007}
 dialog#post button{display:block;width:100%;margin:8px 0 0}dialog#post small{display:block;color:var(--muted);margin-top:2px}
+dialog#dup,dialog#tagd{border:0;border-radius:14px;padding:16px;width:min(92vw,360px);background:var(--card);color:var(--ink);box-shadow:0 10px 40px #0005;margin:auto}dialog#dup::backdrop,dialog#tagd::backdrop{background:#0007}
+dialog#dup button{display:block;width:100%;margin:8px 0 0}dialog#dup .sub{color:var(--muted);font-size:.85rem;margin:4px 0 6px;word-break:break-word}
+#tagd .sub{color:var(--muted);font-size:.85rem;margin:4px 0 10px}#tagd .tr{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;margin:6px 0}#tagd .tr button{margin:0;padding:5px 10px;font-size:.8rem}
+#tagd .tr span{display:flex;align-items:center;gap:6px}#tagd form button{width:100%;margin-top:10px}
+.pcs{display:inline-flex;gap:3px;flex:none}
+.pc{height:16px;min-width:16px;border-radius:8px;padding:0 4px;margin:0;font:800 .62rem/14px system-ui,sans-serif;text-align:center;cursor:pointer;flex:none;letter-spacing:-.3px}
+.pc-S{background:#fff;border:1px solid #e3d3e6}.pc-S b{color:#c2389e}.pc-S i{color:#f39c12;font-style:normal}
+.pc-G{background:#fff;color:#ff7a00;border:1px solid #ff7a00;width:16px;padding:0}
+:root[data-theme=dark] .pc-S,:root[data-theme=dark] .pc-G{background:#000}:root[data-theme=dark] .pc-S{border-color:#4a3a4d}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pc-S,:root:not([data-theme=light]) .pc-G{background:#000}:root:not([data-theme=light]) .pc-S{border-color:#4a3a4d}}
+#fdlg .pf{display:grid;gap:8px}#fdlg .pf label{display:flex;justify-content:space-between;align-items:center;gap:8px}#fdlg .pf select{width:auto;margin:0}
+.hint{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:.85rem;display:flex;gap:8px;align-items:flex-start}.hint p{margin:0;flex:1}.hint button{margin:0;padding:2px 8px;font-size:.8rem;flex:none}
 .badge{white-space:nowrap}
 .ti{background:none;border:0;color:var(--acc);font-size:1rem;padding:0 4px;margin:0;cursor:pointer;line-height:1}
 dialog#info pre{white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;max-height:60vh;overflow:auto;background:var(--bg);padding:8px;border-radius:8px;margin-bottom:10px}
@@ -316,20 +330,52 @@ function sortTable() {
 var busy=false;
 function prog(t,p,all){var g=$('prog');g.classList.toggle('hide',t===null);if(t===null)return;$('prog-t').textContent=t;
 $('prog-b').style.width=(p<0?100:p)+'%';$('prog-b').classList.toggle('run',p<0);$('prog-a').style.width=all+'%'}
-function download(l){var i=0,ok=0;busy=true;(function next(){if(i>=l.length){busy=false;prog(l.length>1?ok+' of '+l.length+' files downloaded':'Downloaded',100,100);setTimeout(function(){prog(null)},2500);return}
+function download(l){var i=0,ok=0;busy=true;(function next(){if(i>=l.length){busy=false;fmUpdate();prog(l.length>1?ok+' of '+l.length+' files downloaded':'Downloaded',100,100);setTimeout(function(){prog(null)},2500);return}
 var p=l[i],n=p.replace(/^.*\//,''),q=new XMLHttpRequest(),k=i++;q.open('GET','/dl?f='+encodeURIComponent(p));q.responseType='blob';
 var lab=(l.length>1?(k+1)+'/'+l.length+' ':'')+n;prog(lab+' ...',-1,k/l.length*100);
 q.onprogress=function(e){if(e.lengthComputable){var f=e.loaded/e.total;prog(lab+' '+Math.round(f*100)+'% ('+(e.total/1048576).toFixed(1)+' MB)',f*100,(k+f)/l.length*100)}};
-q.onload=function(){if(q.status==200){ok++;var a=document.createElement('a'),u=URL.createObjectURL(q.response);a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},10000)}next()};
+q.onload=function(){if(q.status==200){ok++;document.querySelectorAll('.sel').forEach(function(c){if(c.value==p)c.checked=false});if($('selall'))$('selall').checked=false;var a=document.createElement('a'),u=URL.createObjectURL(q.response);a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},10000)}next()};
 q.onerror=function(){next()};q.send()})()}
 function selected(){return Array.prototype.filter.call(document.querySelectorAll('.sel'),function(c){return c.checked})}
 // The action bar sits just above the weather bar (when that is shown).
 function fmPos(){var b=$('actbar'),w=$('wx');if(b)b.style.bottom=(w&&!w.classList.contains('hide')?w.getBoundingClientRect().height:0)+'px'}
 if(window.ResizeObserver)new ResizeObserver(fmPos).observe($('wx'));  // the weather bar changes height (wrapping, fonts)
 function fmUpdate(){var b=$('actbar');if(!b)return;var l=selected().map(function(c){return c.value}),n=l.length;fmPos();
-$('selcount').textContent=n?n+(innerWidth<520?'':' selected'):'';b.querySelectorAll('button').forEach(function(x){x.disabled=!n||(x.dataset.act=='rename'&&n!=1)})}
+$('selcount').textContent=n?n+(innerWidth<520?'':' selected'):'';b.querySelectorAll('button').forEach(function(x){x.disabled=!n||((x.dataset.act=='post'||x.dataset.act=='tag')&&!gpy(l).length)||(x.dataset.act=='rename'&&n!=1)});
+var ss=$('p-ss');if(ss){ss.disabled=!(S&&S.upload);$('p-ss-n').textContent=S&&S.upload?'Sent by the logger to speedsurf.app.':'Needs auto upload and a valid apiKey in Configuration.'}}
+function gpy(l){return l.filter(function(v){return /\.gpy$/i.test(v)})}
+// Which sessions were posted where (/.posted.txt on the logger): S = SpeedSurf.app, G = GPS-Speedsurfing.
+var PS={},PN={S:'SpeedSurf.app',G:'GPS-Speedsurfing'};
+function pkey(v){return v.replace(/^.*\//,'').replace(/\.gpy$/i,'').replace(/[$!]$/,'')}
+function isP(v,k){var e=PS[pkey(v)];return !!(e&&e[k]!==undefined)}
+function loadPosted(cb){fetch('/posted',{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(x){PS={};x.split(/\r?\n/).forEach(function(l){var f=l.split('\t');if(f.length<2||!PN[f[0]])return;(PS[f[1]]=PS[f[1]]||{})[f[0]]=f[2]||''});cb()}).catch(cb)}
+function marked(){loadPosted(function(){chips();fmFilter()})}
+function chips(){document.querySelectorAll('.pcs').forEach(function(e){e.remove()});
+document.querySelectorAll('.sel').forEach(function(c){var v=c.value;if(!/\.gpy$/i.test(v))return;var e=PS[pkey(v)];if(!e)return;
+var w=document.createElement('span');w.className='pcs';
+['S','G'].forEach(function(k){if(e[k]===undefined)return;var b=document.createElement('button');b.type='button';b.className='pc pc-'+k;
+b.innerHTML=k=='S'?'<b>S</b><i>S</i>':'G';b.title='Posted to '+PN[k]+(e[k]?' '+e[k]:'')+' (tap to remove the mark)';
+b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();if(!confirm('Remove the mark "posted to '+PN[k]+'" for '+pkey(v)+'?\n(Nothing is deleted on '+PN[k]+'.)'))return;
+fetch('/fileop',{method:'POST',body:new URLSearchParams({act:'unpost',svc:k,files:v})}).then(marked)};w.appendChild(b)});
+c.parentNode.insertBefore(w,c.parentNode.querySelector('.bline'))})}
+function hint(){var t=$('esplogger');if(!t||!$('actbar').querySelector('[data-act=tag]'))return;try{if(localStorage.getItem('taghint'))return}catch(e){}if(!gpy(Array.prototype.map.call(document.querySelectorAll('.sel'),function(c){return c.value})).length)return;
+var h=document.createElement('div');h.className='hint';h.innerHTML='<p><b>New:</b> the logger now remembers which sessions were posted to SpeedSurf.app or GPS-Speedsurfing. Sessions you posted before are not known yet: select them and use <b>Tag</b> to mark them, so they are not posted twice.</p><button type="button">OK</button>';
+h.querySelector('button').onclick=function(){try{localStorage.setItem('taghint','1')}catch(e){}h.remove()};t.parentNode.insertBefore(h,t)}
+// Some of the files were posted there before: post only the new ones, or all of them again.
+// k '*': any site (used before a download), otherwise S or G.
+function dupCheck(k,l,go){var has=function(v){return k=='*'?isP(v,'S')||isP(v,'G'):isP(v,k)},vb=k=='*'?'Download':'Post',done=l.filter(has),fresh=l.filter(function(v){return !has(v)});if(!done.length)return go(l);
+var d=$('dup'),n=$('dup-new'),a=$('dup-all');$('dup-t').textContent=(l.length==1?'Already posted':'Some files already posted')+(PN[k]?' to '+PN[k]:'');
+$('dup-x').textContent=l.length==1?pkey(l[0])+(PS[pkey(l[0])][k]?' was posted on '+PS[pkey(l[0])][k]:' was posted before')+'. '+vb+' it again?':done.length+' of '+l.length+' files were posted before: '+done.map(pkey).join(', ');
+n.style.display=fresh.length?'':'none';n.textContent='Only the new '+(fresh.length==1?'file':fresh.length+' files');a.textContent=l.length==1?vb+' again':'All '+l.length+' files, also again';
+n.onclick=function(){d.close();go(fresh)};a.onclick=function(){d.close();go(l)};d.showModal()}
+function post(act,l){if(!l.length)return;
+fetch('/fileop',{method:'POST',body:new URLSearchParams({act:'upload',files:l.join('\n')})}).then(function(r){return r.json()}).then(function(j){
+if(j.skipped)alert(j.done+' queued, '+j.skipped+' skipped');location.reload()}).catch(function(){alert('No answer from the logger')})}
 function fmRun(act){var l=selected().map(function(c){return c.value});if(!l.length)return;
-if(act=='download')return download(l);
+if(act=='post'){fmUpdate();return $('post').showModal()}
+if(act=='tag'){var g=gpy(l);$('tag-n').textContent=g.length+' .gpy file'+(g.length==1?'':'s')+' selected. Only marks them here; nothing is sent.';$('tagd').dataset.f=g.join('\n');return $('tagd').showModal()}
+if(act=='upload'){$('post').close();return dupCheck('S',gpy(l),function(x){post(act,x)})}
+if(act=='download')return dupCheck('*',l,function(x){document.querySelectorAll('.sel').forEach(function(c){if(c.checked&&x.indexOf(c.value)<0)c.checked=false});fmUpdate();var g=gpy(l);download(x);if(g.length&&$('actbar').querySelector('[data-act=tag]')){$('tag-n').textContent='Downloaded '+x.length+' of '+l.length+' selected file'+(l.length==1?'':'s')+'. Mark the '+g.length+' .gpy file'+(g.length==1?'':'s')+' as posted, so you can see later which ones you already uploaded? Only marks them here.';$('tagd').dataset.f=g.join('\n');$('tagd').showModal()}});
 if(act=='delete'){var cf=l.some(function(f){return /(^|\/)config(_backup)?\.txt$/.test(f)});
 if(!confirm(cf?'Delete '+l.length+' file(s), including a config file?\n\nWithout config.txt the logger starts with default settings (no Wi-Fi name and password). You can set it up again on the Configuration page or upload a config.txt.':'Delete '+l.length+' file(s)?'))return}
 var extra={};if(act=='rename'){var o=l[0].replace(/^.*\//,''),nn=prompt('New name for '+o,o);if(!nn||nn==o)return;nn=nn.trim();
@@ -341,11 +387,17 @@ document.querySelectorAll('.sel').forEach(function(c){c.addEventListener('change
 if(/\$\.gpy$/i.test(n))c.parentNode.insertAdjacentHTML('beforeend','<span class="bline"><small class="badge upq">upload queued</small></span>');
 else if(/!\.gpy$/i.test(n))c.parentNode.insertAdjacentHTML('beforeend','<span class="bline"><small class="badge" style="background:var(--bad)">rejected by server</small></span>')});
 $('selall').addEventListener('change',function(){var on=this.checked;document.querySelectorAll('.sel').forEach(function(c){c.checked=on&&c.closest('tr').style.display!='none'});fmUpdate()});
-$('actbar').addEventListener('click',function(e){var a=e.target.getAttribute('data-act');if(a)fmRun(a)});fmUpdate();addEventListener('resize',fmPos);fmTools()});
+['actbar','post'].forEach(function(i){if($(i))$(i).addEventListener('click',function(e){var a=e.target.getAttribute('data-act');if(a)fmRun(a)})});fmUpdate();addEventListener('resize',fmPos);fmTools();
+['post','dup'].forEach(function(i){if($(i))$(i).addEventListener('click',function(e){if(e.target==$(i))$(i).close()})});
+$('tagd').addEventListener('click',function(e){if(e.target==$('tagd'))return $('tagd').close();var t=e.target.closest('[data-t]');if(!t)return;var d=t.dataset.t,f=$('tagd').dataset.f;$('tagd').close();
+Promise.all(d.slice(1).split('').map(function(k){return fetch('/fileop',{method:'POST',body:new URLSearchParams({act:d[0]=='+'?'posted':'unpost',svc:k,files:f})})})).then(marked)});
+loadPosted(function(){chips();fmFilter();hint()})});
 function ext(v){var m=v.toLowerCase().match(/[$!]?\.([a-z0-9]+)$/);return m?m[1]:'other'}
-function fmFilter(){var f=[];try{f=JSON.parse(localStorage.getItem('ext'))||[]}catch(e){}
-document.querySelectorAll('.sel').forEach(function(c){var show=!f.length||f.indexOf(ext(c.value))>=0;c.closest('tr').style.display=show?'':'none';if(!show)c.checked=false});
-$('fbtn').classList.toggle('on',f.length>0);$('fbtn').title=f.length?'Showing: .'+f.join(', .'):'Filter on file type';fmUpdate()}
+function pf(){var p={};try{p=JSON.parse(localStorage.getItem('pf'))||{}}catch(e){}return p}
+function fmFilter(){var f=[];try{f=JSON.parse(localStorage.getItem('ext'))||[]}catch(e){}var p=pf(),pa=p.S||p.G;
+document.querySelectorAll('.sel').forEach(function(c){var v=c.value,show=(!f.length||f.indexOf(ext(v))>=0)&&(!pa||/\.gpy$/i.test(v)&&['S','G'].every(function(k){return !p[k]||(p[k]=='y')==isP(v,k)}));c.closest('tr').style.display=show?'':'none';if(!show)c.checked=false});
+var t=[];if(f.length)t.push('.'+f.join(', .'));['S','G'].forEach(function(k){if(p[k])t.push((p[k]=='y'?'':'not ')+'posted to '+PN[k])});
+$('fbtn').classList.toggle('on',t.length>0);$('fbtn').title=t.length?'Showing: '+t.join('; '):'Filter';fmUpdate()}
 function fmTools(){var h=document.querySelector('.fhead');if(!h||$('fbtn'))return;
 var exts={};document.querySelectorAll('.sel').forEach(function(c){exts[ext(c.value)]=1});
 var b=document.createElement('button');b.type='button';b.id='fbtn';b.className='nerd';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>';
@@ -354,9 +406,9 @@ var o=document.createElement('select');o.id='sortsel';o.title='Sort';
 [['2d','Newest first'],['2a','Oldest first'],['0a','Name A-Z'],['0d','Name Z-A'],['1d','Largest first'],['1a','Smallest first']].forEach(function(x){var e=document.createElement('option');e.value=x[0];e.textContent=x[1];o.appendChild(e)});
 o.onchange=function(){sortCol=+o.value[0];sortDesc=o.value[1]=='d';sortTable()};b.after(o);
 var d=$('fdlg');d.querySelector('.fl').innerHTML='';Object.keys(exts).sort().forEach(function(x){var l=document.createElement('label');l.innerHTML='<input type="checkbox" value="'+x+'"> .'+x;d.querySelector('.fl').appendChild(l)});
-b.onclick=function(){var f=[];try{f=JSON.parse(localStorage.getItem('ext'))||[]}catch(e){}d.querySelectorAll('input').forEach(function(i){i.checked=f.indexOf(i.value)>=0});d.showModal()};
-d.querySelector('[data-f=ok]').onclick=function(){var f=[];d.querySelectorAll('input:checked').forEach(function(i){f.push(i.value)});try{localStorage.setItem('ext',JSON.stringify(f))}catch(e){}d.close();fmFilter()};
-d.querySelector('[data-f=all]').onclick=function(){try{localStorage.removeItem('ext')}catch(e){}d.close();fmFilter()};
+b.onclick=function(){var f=[],p=pf();try{f=JSON.parse(localStorage.getItem('ext'))||[]}catch(e){}d.querySelectorAll('input').forEach(function(i){i.checked=f.indexOf(i.value)>=0});d.querySelectorAll('[data-p]').forEach(function(s){s.value=p[s.dataset.p]||''});d.showModal()};
+d.querySelector('[data-f=ok]').onclick=function(){var f=[],p={};d.querySelectorAll('input:checked').forEach(function(i){f.push(i.value)});d.querySelectorAll('[data-p]').forEach(function(s){if(s.value)p[s.dataset.p]=s.value});try{localStorage.setItem('ext',JSON.stringify(f));localStorage.setItem('pf',JSON.stringify(p))}catch(e){}d.close();fmFilter()};
+d.querySelector('[data-f=all]').onclick=function(){try{localStorage.removeItem('ext');localStorage.removeItem('pf')}catch(e){}d.close();fmFilter()};
 d.addEventListener('click',function(e){if(e.target==d)d.close()});fmFilter()}
 
 // ---- Results page (/results): sessions with a .txt result file, ranked ----
