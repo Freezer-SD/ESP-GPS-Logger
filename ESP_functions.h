@@ -122,6 +122,8 @@ const char* uploadUrl = "https://speedsurf.app/api/device/upload";
 volatile bool ipGekregen = false; // Wordt true zodra we écht een IP-adres hebben
 volatile bool isUploading = false;         // Geeft aan of er een actieve upload bezig is
 volatile size_t uploadBytes = 0;           // Bytes van de lopende upload die aan TCP zijn overhandigd (taskOne logt ze mee)
+char uploadStatus[48] = "";                // last upload result, for the web page
+volatile bool uploadGeheugenFout = false;  // the last attempt ran out of memory during the TLS handshake
 volatile bool uploadWachtrij = false;      // Er staat nog een $.gpy klaar: Wi-Fi niet opgeven bij een korte onderbreking
 bool apiKeyValid = true;                   // Wordt false bij een 401 of 403 fout
 bool auto_upload_time_out = false;
@@ -756,22 +758,28 @@ void uploadTask(void * pvParameters) {
       }
     }
     
-    // Scan elke 10 seconden naar afgeronde bestanden wanneer verbonden met Wi-Fi
-    vTaskDelay(pdMS_TO_TICKS(10000)); 
+    // Scan elke 10 seconden naar afgeronde bestanden wanneer verbonden met Wi-Fi.
+    // Failed last time: retry after a minute (15 s when it ran out of memory, which
+    // changes per attempt), so the ESP does not build a TLS connection every 10 s.
+    vTaskDelay(pdMS_TO_TICKS(uploadGeheugenFout ? 15000 : auto_upload_time_out ? 60000 : 10000)); 
   }
 }
 // === VEILIGE MULTIPART HTTPS UPLOAD (POORT 443) ===
 void probeerUpload(const char* filepath) {
+  // Only the size now: the file is opened once the TLS connection is up. An open
+  // file costs a few KB of buffer, and memory is tightest during the handshake.
   File file = SD_MMC.open(filepath, FILE_READ);
   if (!file) return;
+  const size_t fileSize = file.size();
+  file.close();
 
   // === SET UPLOAD MERKER OP TRUE ===
   isUploading = true;
+  uploadGeheugenFout = false;
   uploadBytes = 0;
   auto_upload_time_out = false;
   upload_OK = false;
   upload_file_rejected = false;
-  size_t fileSize = file.size();
   
   WiFiClientSecure client; // Gebruik van de beveiligde TLS client
   client.setInsecure();    // Slaat root-certificaatcontrole over (voorkomt crashes door RAM-gebrek)
@@ -780,9 +788,18 @@ void probeerUpload(const char* filepath) {
                 ESP.getFreeHeap(), ESP.getMaxAllocHeap(), uxTaskGetStackHighWaterMark(NULL));
   Serial.println("[Upload] Verbinden met speedsurf.app via HTTPS... "); 
   // Maak verbinding met speedsurf.app op de beveiligde HTTPS-poort (443)
+  // What mbedTLS can use (8-bit heap); ESP.getFreeHeap() also counts IRAM.
+  const uint32_t vrij8 = heap_caps_get_free_size(MALLOC_CAP_8BIT);
+  const uint32_t blok8 = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
   if (!client.connect("speedsurf.app", 443)) {
-    Serial.println("Mislukt!");
-    file.close();
+    char tlsTxt[100] = "";
+    const int tlsErr = client.lastError(tlsTxt, sizeof(tlsTxt));
+    Serial.printf("Mislukt! TLS fout %d: %s\n", tlsErr, tlsTxt);
+    // -0x0010 MPI, -0x2880 X509, -0x7F00 SSL, -0x3F80 PK: out of memory during the TLS handshake
+    const bool geenGeheugen = tlsErr == -0x0010 || tlsErr == -0x2880 || tlsErr == -0x7F00 || tlsErr == -0x3F80;
+    uploadGeheugenFout = geenGeheugen;
+    if (geenGeheugen) snprintf(uploadStatus, sizeof(uploadStatus), "Out of memory: %u KB free, block %u KB", vrij8 / 1024, blok8 / 1024);
+    else snprintf(uploadStatus, sizeof(uploadStatus), "No connection to speedsurf.app (%d)", tlsErr);
     isUploading = false;
     auto_upload_time_out = true;  // ook op het scherm: geen verbinding met de server, volgende scan opnieuw
     Serial.println("[RAM Check] Vrije Heap op dit moment: ");
@@ -790,6 +807,13 @@ void probeerUpload(const char* filepath) {
     return;
   }
   Serial.println("Verbonden!");
+  file = SD_MMC.open(filepath, FILE_READ);
+  if (!file) {
+    client.stop();
+    snprintf(uploadStatus, sizeof(uploadStatus), "Cannot open file on SD");
+    isUploading = false;
+    return;
+  }
   Serial.printf("[Upload] Laagste vrije heap tot nu toe %u\n", ESP.getMinFreeHeap());
 
   // Bouw unieke multipart boundary op
@@ -855,6 +879,7 @@ void probeerUpload(const char* filepath) {
     Serial.print(" van ");
     Serial.print(totalLength);
     Serial.println(" bytes. Bestand blijft behouden voor een volgende poging.");
+    snprintf(uploadStatus, sizeof(uploadStatus), "Send stalled at %u KB", (unsigned)(bytesSent / 1024));
     isUploading = false;
     return;
   }
@@ -893,11 +918,13 @@ void probeerUpload(const char* filepath) {
     Serial.println("[Upload] Geslaagd! HTTPS code: ");
     Serial.println(httpResponseCode);
     upload_OK = true;
+    snprintf(uploadStatus, sizeof(uploadStatus), "Uploaded (%d)", httpResponseCode);
     // Hernoem het bestand van $.gpy naar .gpy zodat het gemarkeerd staat
     gemarkeerdAlsVerzonden(filepath);
   } 
   else if (httpResponseCode == 401 || httpResponseCode == 403) {
     apiKeyValid = false;
+    snprintf(uploadStatus, sizeof(uploadStatus), "API key rejected (%d)", httpResponseCode);
     Serial.println("[Upload] Kritieke fout");
     Serial.println(httpResponseCode);
     Serial.println("API-sleutel is ongeldig. Uploads permanent gestopt!");
@@ -910,12 +937,14 @@ void probeerUpload(const char* filepath) {
     // gaat door met de rest. Zonder dat ging hetzelfde bestand elke 10 seconden
     // opnieuw, en blokkeerde het vooraan in de map alle andere bestanden.
     upload_file_rejected = true;
+    snprintf(uploadStatus, sizeof(uploadStatus), "Rejected by server (%d)", httpResponseCode);
     Serial.println("[Upload] Bestand afgekeurd door de server, code: ");
     Serial.println(httpResponseCode);
     gemarkeerdAlsAfgekeurd(filepath);
   }
   else {
     auto_upload_time_out = true;
+    snprintf(uploadStatus, sizeof(uploadStatus), httpResponseCode ? "Server error (%d)" : "No answer from server", httpResponseCode);
     Serial.println("[Upload] Serverfout of timeout (");
     Serial.println(httpResponseCode);
     Serial.println("Bestand blijft behouden voor een volgende poging.");

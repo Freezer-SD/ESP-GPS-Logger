@@ -76,6 +76,8 @@ extern bool Shut_down_Save_session;
 extern bool auto_upload_time_out;
 extern volatile bool isUploading;
 extern volatile size_t uploadBytes;
+extern volatile bool uploadGeheugenFout;
+extern char uploadStatus[48];
 extern bool upload_OK;
 extern bool upload_file_rejected;
 extern bool apiKeyValid;
