@@ -438,6 +438,13 @@ void html_config(String& webpage){
   Drop_down_menu(config.speed_large_font,1,"Large_Font ON, only run",webpage);
   Drop_down_menu(config.speed_large_font,0,"Large_Font OFF,best of session + run",webpage);
   webpage += "</select>\n</td><td>To choose the font sizes in the speed screen :<br> Large_Font OFF : first line small.<br>Large_FONT ON : first line medium.<br>Simon_Font ON : only speed & progress bar.</td>\n</tr>\n";  
+  //speed_screen_time + param_interval
+  webpage += "<tr>\n<td>speed_screen_time</td><td>\n";
+  webpage += "<input size='8' type='number' required name='speed_screen_time' min='0' max='600' value="+String(config.speed_screen_time)+" step='1'>\n";
+  webpage += "</td><td>speed_screen_time: s until the next speed screen, 0 = only by magnet / button. While rotating, Alfa has priority.</td>\n</tr>\n";
+  webpage += "<tr>\n<td>param_interval</td><td>\n";
+  webpage += "<input size='8' type='number' required name='param_interval' min='0' max='60' value="+String(config.param_interval)+" step='1'>\n";
+  webpage += "</td><td>param_interval: s between two alternating parameters of a large speed screen, 0 = only the first.</td>\n</tr>\n";
   //bar_length
   webpage += "<tr>\n<td>bar_length</td><td>\n";
   webpage += "<input size='8' type='number' required name='bar_length' min='100' max='10000' value="+String(config.bar_length)+" step='1'>\n";
