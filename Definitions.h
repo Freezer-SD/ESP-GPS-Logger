@@ -85,6 +85,7 @@
 // Each one can also be switched off by hand in a V7 bin.
 #ifndef AUTO_UPLOAD_SPEEDSURF
 #define NO_WEB_SCREENS     // no Screens tab with screen pictures; speed_screen / stat_screen are set on the Configuration page
+#define NO_WEB_RESULTS     // no Results tab (ranking of the session .txt files)
 #define NO_FTP             // no FTP server; files via the web page
 #define SMALL_FONTSET      // without the two largest speed fonts (2.13": 114 and 120 px); those screens use 108 px
 #define NO_ESP_GPS_ICON      // phone home screen icon: the 32 px favicon instead of the 180 px icon

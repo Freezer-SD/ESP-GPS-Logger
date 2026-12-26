@@ -386,6 +386,7 @@ void fileOp() {
 }
 
 
+#ifndef NO_WEB_RESULTS
 // GET /files.json : the session .txt files (up to 64 KB) in / and /Archive, for the Results page.
 // [{"p":"/x.txt","s":2731,"t":"2026-11-25  09:15:00"}, ...]   (no SD: the internal flash)
 void filesJson() {
@@ -436,6 +437,7 @@ void resultsPage() {
   SendHTML_Content();
   SendHTML_Stop();
 }
+#endif
 
 //Delete a file from the SD, it is called in void SD_dir()
 void SD_file_delete(String filename) {
@@ -1323,8 +1325,10 @@ void OTA_setup(void) {
   server.on("/dl", HTTP_GET, fileDownload);
   server.on("/fileop", HTTP_POST, fileOp);
   server.on("/posted", HTTP_GET, postedList);
+#ifndef NO_WEB_RESULTS
   server.on("/files.json", HTTP_GET, filesJson);
   server.on("/results", HTTP_GET, resultsPage);
+#endif
 #ifndef NO_WEB_SCREENS
   server.on("/screens", HTTP_GET, screensPage);
   server.on("/screens.json", HTTP_GET, screensJson);
