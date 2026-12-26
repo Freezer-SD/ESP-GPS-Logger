@@ -141,6 +141,10 @@ dialog#info pre{white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,Consolas,m
 .cfg th:nth-child(3),.cfg td:nth-child(3){display:none}
 .cfg td.i:first-child{cursor:pointer;font-weight:600}.cfg td.i:first-child::after{content:" \24D8";color:var(--acc);font-weight:400}
 .cfg input[type=text],.cfg select{width:100%;max-width:26em}
+#esplogger.cfg th:first-child{border-radius:999px 0 0 999px;padding-left:16px}#esplogger.cfg th:nth-child(2){border-radius:0 999px 999px 0}
+#esplogger.cfg td:first-child,#esplogger.cfg th:first-child{white-space:nowrap;width:1%}
+#esplogger.cfg td{padding-top:0;padding-bottom:0}.cfg input[type=number]{-moz-appearance:textfield;appearance:textfield}.cfg input::-webkit-outer-spin-button,.cfg input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cfg input,.cfg select{margin:0}.cfg input:not([type=checkbox]):not([type=radio]),.cfg select{height:28px;box-sizing:border-box;padding-top:2px;padding-bottom:2px}
 .nerd{background:transparent;border:1px solid #fff9;border-radius:8px;padding:2px 6px;margin:0 0 0 6px;vertical-align:middle;cursor:pointer}.nerd svg{width:16px;height:16px;fill:#fff;display:block}.nerd.on{background:#fff}.nerd.on svg{fill:var(--acc)}
 dialog#fdlg{border:0;border-radius:14px;padding:16px;width:min(92vw,320px);background:var(--card);color:var(--ink);box-shadow:0 10px 40px #0005;margin:auto}dialog#fdlg::backdrop{background:#0007}
 #fdlg .fl{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}#fdlg label{display:flex;gap:6px;align-items:center}
@@ -1095,4 +1099,5 @@ void html_config(String& webpage){
      </table>
     <button class="button" type="submit">Submit</button>
 </FORM>
+<script>document.querySelectorAll('.cfg tr').forEach(function(r){var t=r.cells;if(t.length<3||r.querySelector('th'))return;t[0].classList.add('i');t[0].onclick=function(){document.getElementById('info-t').textContent=t[0].textContent.trim();document.getElementById('info-x').innerHTML=t[2].innerHTML;document.getElementById('info').showModal()}})</script>
   )=====";
