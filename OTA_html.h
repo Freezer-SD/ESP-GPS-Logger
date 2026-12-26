@@ -105,10 +105,10 @@ form.card,.fw{max-width:420px;margin:30px auto;text-align:center}
 #prgbar{background:var(--bg);border-radius:10px;overflow:hidden}#bar{background:var(--acc2);width:0;height:10px}
 .filelist th,.filelist td:nth-child(2),.filelist td:nth-child(3){white-space:nowrap}.filelist td:first-child{word-break:break-word}
 @media(max-width:520px){.filelist tr:first-child{display:none}
-.filelist tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:9px 10px;border-bottom:1px solid var(--line)}
-.filelist td{border:0!important;padding:0!important}.filelist td:nth-child(1){flex:1 1 auto;min-width:0}
+.filelist tr{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:baseline;padding:9px 10px;border-bottom:1px solid var(--line)}
+.filelist td{border:0!important;padding:0!important}.filelist td:nth-child(1){grid-area:1/1/2/3;min-width:0}
 .filelist label.f{flex-wrap:nowrap}.filelist .fn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.filelist .bline{flex:none;padding:0}
-.filelist td:nth-child(2),.filelist td:nth-child(3){color:var(--muted);font-size:.8rem;flex:none}.filelist td:nth-child(2){margin-left:auto}}
+.filelist td:nth-child(2),.filelist td:nth-child(3){color:var(--muted);font-size:.8rem}.filelist td:nth-child(2){grid-area:2/1;padding-left:26px!important}.filelist td:nth-child(2)::after{content:' MB'}.filelist td:nth-child(3){grid-area:2/2;text-align:right}}
 .fhead{display:flex;align-items:center;gap:10px;margin:6px 0 4px}.fhead h3{margin:0}
 .fhead .nerd{border-color:var(--line);margin:0}.fhead .nerd svg{fill:var(--muted)}.fhead .nerd.on{background:var(--acc);border-color:var(--acc)}.fhead .nerd.on svg{fill:#fff}
 .selall{color:var(--muted);font-size:.9rem;cursor:pointer;display:flex;align-items:center;gap:3px;white-space:nowrap;flex:none}
