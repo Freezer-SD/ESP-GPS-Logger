@@ -293,10 +293,13 @@ void listFiles(const char* dir) {
     if (!file.isDirectory() && !base.startsWith(".") && base != "System Volume Information") {
       if (webpage.length() > 1000) SendHTML_Content();
       webpage += "<tr><td><label class='f'><input type='checkbox' class='sel' value=" + attr(path) +
-                 (isProtectedFile(path) ? " data-keep='1'" : "") + "> " + base + "</label></td>";
-      webpage += "<td>" + String(file.size() / 1024.0 / 1024.0, 3) + " MB</td>";
+                 (isProtectedFile(path) ? " data-keep='1'" : "") + "> <span class='fn'>" + base + "</span></label></td>";
+      webpage += "<td>" + String(file.size() / 1024.0 / 1024.0, 3) + "</td>";  // MB, the unit is in the column header
       const time_t t = file.getLastWrite();  //the internal flash (LittleFS) keeps no time: show "-" instead of 1970
-      webpage += "<td>" + (t > EPOCH_2022 ? Print_time(t) : String("-")) + "</td></tr>\n";
+      if (t > EPOCH_2022) {  // short: no seconds; the full time stays in data-t for sorting
+        const String f = Print_time(t);  // "2026-12-26  11:58:00"
+        webpage += "<td data-t='" + f + "'>" + f.substring(0, 10) + " " + f.substring(12, 17) + "</td></tr>\n";
+      } else webpage += "<td>-</td></tr>\n";
     }
     file = root.openNextFile();
   }
@@ -597,7 +600,7 @@ void SD_dir(int archive) {
       webpage += F("<svg viewBox='0 0 24 24'><path d='M3 3h18v5H3zm1 6h16v12H4zm5 3v2h6v-2z'/></svg></a>"
                    "<span id='selcount'></span><label class='selall'><input type='checkbox' id='selall'> all</label></div>");
       webpage += F("<table id='esplogger' class='filelist'>");
-      webpage += F("<tr><th>Name</th><th>Size</th><th>Timestamp</th></tr>");
+      webpage += F("<tr><th>Name</th><th>Size (MB)</th><th>Timestamp</th></tr>");
       if (archive == 2 && config.archive_days > 0) autoArchive();  //"Archive Files": move the old files first
       listFiles(inArchive ? "/Archive" : "/");
       webpage += F("\n</table>");
@@ -615,7 +618,7 @@ void SD_dir(int archive) {
       if (!inArchive) webpage += F("<button type='button' data-act='post'>Post</button>");
 #endif
       if (!inArchive) webpage += F("<button type='button' data-act='tag'>Tag</button>");
-      webpage += F("</div>");
+      webpage += F("<button type='button' data-act='add'>Add file</button></div>");
       SendHTML_Content();
       root.close();
     } else {

@@ -39,7 +39,7 @@ const char html_header[] PROGMEM = R"=====(
 <div id="wx" class="hide"><span id="wx-sky"></span><b id="wx-temp"></b><svg class="arrow" id="wx-arrow" viewBox="0 0 24 24"><path d="M12 2l6 18-6-4-6 4z"/></svg><b id="wx-wind"></b><small id="wx-more"></small></div>
 </div></header>
 <nav><div class="container">
-<a href="/">Files</a><a href="/upload">Upload</a><a href="/results">Results</a>)====="
+<a href="/">Files</a><a href="/results">Results</a>)====="
 #ifndef NO_WEB_SCREENS
 R"=====(<a href="/screens">Screens</a>)====="
 #endif
@@ -103,11 +103,12 @@ input[type=checkbox],input[type=radio]{width:auto}
 form.card,.fw{max-width:420px;margin:30px auto;text-align:center}
 #file-input{display:block;padding:12px;border:1px dashed var(--line);border-radius:10px;margin:12px 0;cursor:pointer}
 #prgbar{background:var(--bg);border-radius:10px;overflow:hidden}#bar{background:var(--acc2);width:0;height:10px}
-.files th,.files td:nth-child(2),.files td:nth-child(3){white-space:nowrap}.files td:first-child{word-break:break-word}
-@media(max-width:520px){.files tr:first-child{display:none}
-.files tr{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:9px 10px;border-bottom:1px solid var(--line)}
-.files td{border:0!important;padding:0!important}.files td:nth-child(1){grid-column:1/-1;word-break:break-all}
-.files td:nth-child(2),.files td:nth-child(3){color:var(--muted);font-size:.82rem;grid-row:2}.files td:nth-child(3){text-align:right}}
+.filelist th,.filelist td:nth-child(2),.filelist td:nth-child(3){white-space:nowrap}.filelist td:first-child{word-break:break-word}
+@media(max-width:520px){.filelist tr:first-child{display:none}
+.filelist tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:9px 10px;border-bottom:1px solid var(--line)}
+.filelist td{border:0!important;padding:0!important}.filelist td:nth-child(1){flex:1 1 auto;min-width:0}
+.filelist label.f{flex-wrap:nowrap}.filelist .fn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.filelist .bline{flex:none;padding:0}
+.filelist td:nth-child(2),.filelist td:nth-child(3){color:var(--muted);font-size:.8rem;flex:none}.filelist td:nth-child(2){margin-left:auto}}
 .fhead{display:flex;align-items:center;gap:10px;margin:6px 0 4px}.fhead h3{margin:0}
 .fhead .nerd{border-color:var(--line);margin:0}.fhead .nerd svg{fill:var(--muted)}.fhead .nerd.on{background:var(--acc);border-color:var(--acc)}.fhead .nerd.on svg{fill:#fff}
 .selall{color:var(--muted);font-size:.9rem;cursor:pointer;display:flex;align-items:center;gap:3px;white-space:nowrap;flex:none}
@@ -332,8 +333,8 @@ function sortTable() {
   if (!rows.length) return;
   var body = rows[0].parentNode;
   function key(r) {
-    var t = r.cells[sortCol].textContent.trim();
-    return (sortCol == 1) ? (parseFloat(t) || 0) : t.toLowerCase();  //size "1.234 MB" -> number
+    var c = r.cells[sortCol], t = (sortCol == 2 && c.getAttribute("data-t")) || c.textContent.trim();  //date: sort on the full timestamp
+    return (sortCol == 1) ? (parseFloat(t) || 0) : t.toLowerCase();  //size "1.234" (MB) -> number
   }
   rows.sort(function (a, b) {
     var x = key(a), y = key(b);
@@ -360,7 +361,7 @@ function selected(){return Array.prototype.filter.call(document.querySelectorAll
 function fmPos(){var b=$('actbar'),w=$('wx');if(b)b.style.bottom=(w&&!w.classList.contains('hide')?w.getBoundingClientRect().height:0)+'px'}
 if(window.ResizeObserver)new ResizeObserver(fmPos).observe($('wx'));  // the weather bar changes height (wrapping, fonts)
 function fmUpdate(){var b=$('actbar');if(!b)return;var l=selected().map(function(c){return c.value}),n=l.length;fmPos();
-$('selcount').textContent=n?n+(innerWidth<520?'':' selected'):'';b.querySelectorAll('button').forEach(function(x){x.disabled=!n||((x.dataset.act=='post'||x.dataset.act=='tag')&&!gpy(l).length)||(x.dataset.act=='rename'&&n!=1)});
+$('selcount').textContent=n?n+(innerWidth<520?'':' selected'):'';b.querySelectorAll('button').forEach(function(x){x.disabled=x.dataset.act!='add'&&(!n||((x.dataset.act=='post'||x.dataset.act=='tag')&&!gpy(l).length)||(x.dataset.act=='rename'&&n!=1))});
 var ss=$('p-ss');if(ss){ss.disabled=!(S&&S.upload);$('p-ss-n').textContent=S&&S.upload?'Sent by the logger to speedsurf.app.':'Needs auto upload and a valid apiKey in Configuration.'}}
 function gpy(l){return l.filter(function(v){return /\.gpy$/i.test(v)})}
 // Which sessions were posted where (/.posted.txt on the logger): S = SpeedSurf.app, G = GPS-Speedsurfing.
@@ -377,9 +378,18 @@ b.innerHTML=k=='S'?'<b>S</b><i>S</i>':'G';b.title='Posted to '+PN[k]+(e[k]?' '+e
 b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();if(!confirm('Remove the mark "posted to '+PN[k]+'" for '+pkey(v)+'?\n(Nothing is deleted on '+PN[k]+'.)'))return;
 fetch('/fileop',{method:'POST',body:new URLSearchParams({act:'unpost',svc:k,files:v})}).then(marked)};w.appendChild(b)});
 c.parentNode.insertBefore(w,c.parentNode.querySelector('.bline'))})}
+)====="
+#ifdef AUTO_UPLOAD_SPEEDSURF
+R"=====(
 function hint(){var t=$('esplogger');if(!t||!$('actbar').querySelector('[data-act=tag]'))return;try{if(localStorage.getItem('taghint'))return}catch(e){}if(!gpy(Array.prototype.map.call(document.querySelectorAll('.sel'),function(c){return c.value})).length)return;
 var h=document.createElement('div');h.className='hint';h.innerHTML='<p><b>New:</b> the logger now remembers which sessions were posted to SpeedSurf.app or GPS-Speedsurfing. Sessions you posted before are not known yet: select them and use <b>Tag</b> to mark them, so they are not posted twice.</p><button type="button">OK</button>';
 h.querySelector('button').onclick=function(){try{localStorage.setItem('taghint','1')}catch(e){}h.remove()};t.parentNode.insertBefore(h,t)}
+)====="
+#else
+R"=====(function hint(){}
+)====="
+#endif
+R"=====(
 // Some of the files were posted there before: post only the new ones, or all of them again.
 // k '*': any site (used before a download), otherwise S or G.
 function dupCheck(k,l,go){var has=function(v){return k=='*'?isP(v,'S')||isP(v,'G'):isP(v,k)},vb=k=='*'?'Download':'Post',done=l.filter(has),fresh=l.filter(function(v){return !has(v)});if(!done.length)return go(l);
@@ -406,7 +416,7 @@ document.querySelectorAll('.sel').forEach(function(c){c.addEventListener('change
 if(/\$\.gpy$/i.test(n))c.parentNode.insertAdjacentHTML('beforeend','<span class="bline"><small class="badge upq">upload queued</small></span>');
 else if(/!\.gpy$/i.test(n))c.parentNode.insertAdjacentHTML('beforeend','<span class="bline"><small class="badge" style="background:var(--bad)">rejected by server</small></span>')});
 $('selall').addEventListener('change',function(){var on=this.checked;document.querySelectorAll('.sel').forEach(function(c){c.checked=on&&c.closest('tr').style.display!='none'});fmUpdate()});
-['actbar','post'].forEach(function(i){if($(i))$(i).addEventListener('click',function(e){var a=e.target.getAttribute('data-act');if(a)fmRun(a)})});fmUpdate();addEventListener('resize',fmPos);fmTools();
+['actbar','post'].forEach(function(i){if($(i))$(i).addEventListener('click',function(e){var a=e.target.getAttribute('data-act');if(a=='add')return location.href='/upload';if(a)fmRun(a)})});fmUpdate();addEventListener('resize',fmPos);fmTools();
 ['post','dup'].forEach(function(i){if($(i))$(i).addEventListener('click',function(e){if(e.target==$(i))$(i).close()})});
 $('tagd').addEventListener('click',function(e){if(e.target==$('tagd'))return $('tagd').close();var t=e.target.closest('[data-t]');if(!t)return;var d=t.dataset.t,f=$('tagd').dataset.f;$('tagd').close();
 Promise.all(d.slice(1).split('').map(function(k){return fetch('/fileop',{method:'POST',body:new URLSearchParams({act:d[0]=='+'?'posted':'unpost',svc:k,files:f})})})).then(marked)});
