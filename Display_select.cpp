@@ -193,7 +193,10 @@ void epdInit() {
     digitalWrite(12, HIGH);
   }
   GxEPD2_GFX& d = display2();
-  d.init(0);
+  // initial = false: GxEPD2 otherwise first clears the panel to white with an extra full
+  // refresh (5 s on the BN) before the first screen after every power-up or wake-up.
+  // The first screen is always a full refresh that writes both panel buffers (show()).
+  d.init(0, false, 10, false);
   d.setRotation(2 * RTC_screen_orientation + 1);
 }
 
