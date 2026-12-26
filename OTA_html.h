@@ -39,7 +39,10 @@ const char html_header[] PROGMEM = R"=====(
 <div id="wx" class="hide"><span id="wx-sky"></span><b id="wx-temp"></b><svg class="arrow" id="wx-arrow" viewBox="0 0 24 24"><path d="M12 2l6 18-6-4-6 4z"/></svg><b id="wx-wind"></b><small id="wx-more"></small></div>
 </div></header>
 <nav><div class="container">
-<a href="/">Files</a><a href="/results">Results</a>)====="
+<a href="/">Files</a>)====="
+#ifndef NO_WEB_RESULTS
+R"=====(<a href="/results">Results</a>)====="
+#endif
 #ifndef NO_WEB_SCREENS
 R"=====(<a href="/screens">Screens</a>)====="
 #endif
@@ -159,13 +162,18 @@ dialog#info h4{margin-bottom:6px}dialog#info p{margin-bottom:12px}
 #esplogger.filelist th{white-space:nowrap}.cup{display:inline-flex;width:16px;height:16px;flex:none;vertical-align:-3px;margin-left:3px}.cup svg{width:16px;height:16px}
 .cup.c1 svg{fill:#d4a017}.cup.c2 svg{fill:#9aa3ad}.cup.c3 svg{fill:#b87333}
 .rbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 10px}.rbar select{width:auto;margin:0}.rbar .sub{color:var(--muted);font-size:.85rem}.rarch{display:flex;gap:6px;align-items:center;font-size:.9rem}
-.rwrap{overflow:auto;background:var(--card);border-radius:12px;border:1px solid var(--line)}
+)====="
+#ifndef NO_WEB_RESULTS
+R"=====(.rwrap{overflow:auto;background:var(--card);border-radius:12px;border:1px solid var(--line)}
 .rtab{border-collapse:separate;border-spacing:0;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
 .rtab th,.rtab td{padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 .rtab th{position:sticky;top:0;background:var(--card);cursor:pointer;font-weight:600;color:var(--muted);z-index:2}.rtab th.on{color:var(--acc)}.rtab td.on{font-weight:700}
 .rtab th:first-child,.rtab td:first-child{position:sticky;left:0;background:var(--card);text-align:left;z-index:1}.rtab th:first-child{z-index:3}
 .rtab td.rv,.rtab th.rv{text-align:left}.rtab td.rv{color:var(--muted)}.rtab tbody tr{cursor:pointer}.rtab tbody tr:hover td{background:var(--bg)}
 @media(max-width:520px){.rtab{font-size:.8rem}.rtab th,.rtab td{padding:6px 5px}}
+)====="
+#endif
+R"=====(
 /* Screens tab */)====="
 #ifndef NO_WEB_SCREENS
 R"=====(
@@ -378,18 +386,9 @@ b.innerHTML=k=='S'?'<b>S</b><i>S</i>':'G';b.title='Posted to '+PN[k]+(e[k]?' '+e
 b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();if(!confirm('Remove the mark "posted to '+PN[k]+'" for '+pkey(v)+'?\n(Nothing is deleted on '+PN[k]+'.)'))return;
 fetch('/fileop',{method:'POST',body:new URLSearchParams({act:'unpost',svc:k,files:v})}).then(marked)};w.appendChild(b)});
 c.parentNode.insertBefore(w,c.parentNode.querySelector('.bline'))})}
-)====="
-#ifdef AUTO_UPLOAD_SPEEDSURF
-R"=====(
 function hint(){var t=$('esplogger');if(!t||!$('actbar').querySelector('[data-act=tag]'))return;try{if(localStorage.getItem('taghint'))return}catch(e){}if(!gpy(Array.prototype.map.call(document.querySelectorAll('.sel'),function(c){return c.value})).length)return;
 var h=document.createElement('div');h.className='hint';h.innerHTML='<p><b>New:</b> the logger now remembers which sessions were posted to SpeedSurf.app or GPS-Speedsurfing. Sessions you posted before are not known yet: select them and use <b>Tag</b> to mark them, so they are not posted twice.</p><button type="button">OK</button>';
 h.querySelector('button').onclick=function(){try{localStorage.setItem('taghint','1')}catch(e){}h.remove()};t.parentNode.insertBefore(h,t)}
-)====="
-#else
-R"=====(function hint(){}
-)====="
-#endif
-R"=====(
 // Some of the files were posted there before: post only the new ones, or all of them again.
 // k '*': any site (used before a download), otherwise S or G.
 function dupCheck(k,l,go){var has=function(v){return k=='*'?isP(v,'S')||isP(v,'G'):isP(v,k)},vb=k=='*'?'Download':'Post',done=l.filter(has),fresh=l.filter(function(v){return !has(v)});if(!done.length)return go(l);
@@ -440,7 +439,9 @@ d.querySelector('[data-f=ok]').onclick=function(){var f=[],p={};d.querySelectorA
 d.querySelector('[data-f=all]').onclick=function(){try{localStorage.removeItem('ext');localStorage.removeItem('pf')}catch(e){}d.close();fmFilter()};
 d.addEventListener('click',function(e){if(e.target==d)d.close()});fmFilter()}
 
-// ---- Results page (/results): sessions with a .txt result file, ranked ----
+)====="
+#ifndef NO_WEB_RESULTS
+R"=====(// ---- Results page (/results): sessions with a .txt result file, ranked ----
 function vh(){return window.visualViewport?Math.min(innerHeight,visualViewport.height+visualViewport.offsetTop):innerHeight}
 function skey(v){return v.replace(/\.[^.\/]+$/,"").replace(/\s*\(\d+\)$/,"").replace(/[$!]$/,"").replace(/\s*\(\d+\)$/,"").toLowerCase()}
 function sdata(x,name,mtime){var L=x.split(/\r?\n/),g=function(re){for(var i=0;i<L.length;i++){var m=L[i].match(re);if(m)return m}return null};
@@ -516,6 +517,7 @@ resLoad(function(i,n){box.innerHTML='<p class="sub">Reading session '+i+' of '+n
 var MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 window.addEventListener('DOMContentLoaded',function(){if($('res'))resPage()});
 )====="
+#endif
 #ifndef NO_WEB_SCREENS
 R"=====(// Screens tab: stat and speed screens (firmware Screen_def.h)
 var SPAR=['1s','2s','10s','0.5h','1h','100m','250m','500m','NM','Alfa','Trk'],
