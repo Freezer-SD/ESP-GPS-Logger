@@ -492,11 +492,14 @@ void SD_archive_file(void) {
   SD_dir(2);
 }
 void GPSTC_info(char* GPSTC_post );
+void GPSTC_page(String& o);
 void GPSTC_Upload(void){
   lastHttpMs = millis();  //a person on this page is here, for the soft AP grace
-  char gpstc_post[2000]="";
-  GPSTC_info(gpstc_post);
-  server.sendContent(gpstc_post);
+  SendHTML_Header();
+  GPSTC_page(webpage);
+  append_page_footer();
+  SendHTML_Content();
+  SendHTML_Stop();
 }
 //POST /sleep : turn the logger off from an app, after the files are fetched (GET /sleep answers 405: the app's capability check).
 //Only a flag here, taskOne turns the logger off WEB_SLEEP_DELAY ms later through the normal off path
@@ -1089,12 +1092,9 @@ void handleConfigUpload() {
 //begin OTA
 /* Style */
 String style =
-  "<style>#file-input,input{width:100%;height:44px;border-radius:4px;margin:10px auto;font-size:15px}"
-  "input{background:#f1f1f1;border:0;padding:0 15px}body{background:#3498db;font-family:'sans-serif';font-size:14px;color:#777}"
-  "#file-input{padding:0;border:1px solid #ddd;line-height:44px;text-align:left;display:block;cursor:pointer}"
-  "#bar,#prgbar{background-color:#f1f1f1;border-radius:10px}#bar{background-color:#3498db;width:0%;height:10px}"
-  "form{background:#fff;max-width:358px;margin:75px auto;padding:30px;border-radius:5px;text-align:center}"
-  ".btn{background:#3498db;color:#fff;cursor:pointer}</style>";
+  "<style>#file-input{display:inline-block;padding:6px 16px;border:1px solid var(--line);border-radius:999px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;margin-right:6px}"
+  ".kvt.ck{table-layout:fixed}.kvt.ck td:first-child{white-space:normal}.kvt.ck td:nth-child(2){text-align:left;padding-left:8px}.kvt.ck td:last-child{font-weight:400;font-size:.85rem;text-align:right}"
+  "#prgbar{background:var(--bg);border-radius:999px;overflow:hidden}#bar{background:var(--acc);width:0%;height:10px}</style>";
 
 /* Login page *//*
 void makeLoginString(void) {
@@ -1121,39 +1121,38 @@ void makeLoginString(void) {
   loginIndex += style;
 }
 */
-void makeLoginString(void) {
-  String actual_SW = SW_version;
-  String e_type = E_paper_version; 
-  // Haal de partitiegrootte op en bereken het aantal MB (met 2 decimalen)
-  String partition_size_str = "Onbekend";
+//Table with the running firmware, display and the size of the partition the .bin has to fit in (login and update page).
+String firmwareInfoTable(bool withCheck = false) {
+  String partition_size_str = "unknown";
   const esp_partition_t* running_partition = esp_ota_get_running_partition();
   if (running_partition != NULL) {
     float size_mb = (float)running_partition->size / 1024.0 / 1024.0;
     partition_size_str = String(size_mb, 2) + " MB";
   }
+  //withCheck: a third column in which the update page shows the result of the check of the chosen .bin (ids c-v, c-d, c-p)
+  String t = withCheck ? F("<table class='kvt ck'><colgroup><col style='width:34%'><col style='width:30%'><col></colgroup>") : F("<table class='kvt'>");
+  t += F("<tr><td>Actual firmware</td><td>");
+  t += String(SW_version) + F("</td>") + (withCheck ? F("<td id='c-v' class='sub'>&ndash;</td>") : F("")) + F("</tr><tr><td>Display</td><td>");
+  t += String(E_paper_version) + F("</td>") + (withCheck ? F("<td id='c-d' class='sub'>&ndash;</td>") : F("")) + F("</tr><tr><td>The .bin has to fit in</td><td>");
+  t += partition_size_str + F("</td>") + (withCheck ? F("<td id='c-p' class='sub'>&ndash;</td>") : F("")) + F("</tr></table>");
+  return t;
+}
+void makeLoginString(void) {
   loginIndex = "";
-  loginIndex += F("<form name=loginForm>");
-  loginIndex += F("<h1>ESP32 Login</h1>");
-  loginIndex += F("<h2>Actual firmware : ");
-  loginIndex += actual_SW + "</h2>";
-  // --- HIER IS DE PARTITIE GROOTTE TOEGEVOEGD ---
-  loginIndex += F("<h2>.bin has to fit in this Partition : ");
-  loginIndex += partition_size_str + "</h2>";
-  // ----------------------------------------------
-  loginIndex += F("<h2>");
-  loginIndex += e_type + "</h2>";
-  loginIndex += F("<input name=userid placeholder='User ID'> ");
-  loginIndex += F("<input name=pwd placeholder=Password type=Password> ");
-  loginIndex += F("<input type=submit onclick=check(this.form) class=btn value=Login></form>");
+  loginIndex += F("<div class='fhead'><h3>Firmware</h3></div><div class='card'>");
+  loginIndex += firmwareInfoTable();
+  loginIndex += F("<form name=loginForm onsubmit='return check(this)'>");
+  loginIndex += F("<input name=userid placeholder='User ID' style='display:block;width:100%;max-width:22em;margin:0 0 8px'>");
+  loginIndex += F("<input name=pwd placeholder=Password type=Password style='display:block;width:100%;max-width:22em;margin:0 0 10px'>");
+  loginIndex += F("<input type=submit class=btn value=Login></form></div>");
   loginIndex += F("<script>");
   loginIndex += F("function check(form) {");
   loginIndex += F("if(form.userid.value=='admin' && form.pwd.value=='admin')");  //hier wordt het paswoord bepaald !!
-  loginIndex += F("{window.open('/serverIndex')}");
+  loginIndex += F("{location.href='/serverIndex'}");
   loginIndex += F("else");
   loginIndex += F("{alert('Error Password or Username')}");
-  loginIndex += F("}");
+  loginIndex += F("return false}");
   loginIndex += F("</script>");
-  loginIndex += style;
 }
 
 /* Server Index Page */
@@ -1162,22 +1161,46 @@ void makeLoginString(void) {
 //in AP mode the browser has no internet access, so the page has to work stand-alone (issue #16).
 //action='/update' is also the fallback if JavaScript is disabled.
 String serverIndex =
+  "<div class='fhead'><h3>Firmware update</h3></div><div class='card'>"
   "<form method='POST' action='/update' enctype='multipart/form-data' id='upload_form'>"
   "<input type='file' name='update' id='file' accept='.bin' onchange='sub(this)' style='display:none'>"
   "<label id='file-input' for='file'>   Choose file...</label>"
   "<input type='submit' class='btn' value='Update'>"
-  "<br><br>"
-  "<a href='/'>download files</a>"
   "<div id='prg'></div>"
-  "<br><div id='prgbar'><div id='bar'></div></div><br></form>"
+  "<br><div id='prgbar'><div id='bar'></div></div><br></form></div>"
   "<script>"
   "function sub(obj){"
   "var fileName = obj.value.split('\\\\');"
   "document.getElementById('file-input').innerHTML = '   '+ fileName[fileName.length-1];"
+  "chk(obj.files[0]);"
   "}"
+  //Simple check of the chosen file against this logger (DEV is filled in by the page): size against the partition, display type and version from the file name.
+  "window.BLK='';window.WRN='';"
+  "function ver(t){var m=/(\\d+)\\.(\\d+)([a-z]?)/.exec(t);return m?[+m[1],+m[2],m[3]||'']:null}"
+  "function cmp(a,b){for(var i=0;i<3;i++){if(a[i]<b[i])return -1;if(a[i]>b[i])return 1}return 0}"
+  "function chk(f){var n=f.name,R={},B='',W='',mb=function(x){return (Math.floor(x/10485.76)/100).toFixed(2)+' MB'};"
+  "function set(r,k,t,lg){R[r]=[k,t];if(k=='x'&&!B)B=lg||t;if(k=='w')W+=(W?' ':'')+(lg||t)}"
+  "if(f.size>DEV.part)set('p','x','Too big ('+mb(f.size)+')','Does not fit: this file is '+mb(f.size)+' and the partition of this logger is '+mb(DEV.part)+'. A V7 firmware needs the larger partition table; flash it once over USB.');"
+  "else set('p','v','Fits ('+mb(f.size)+')');"
+  "var dp=/(B73|B74|BN)/.exec(DEV.disp),fp=/(B73|B74|BN)/.exec(n),ds=/(213|266)/.exec(DEV.disp),fs=/(213|266)/.exec(n);"
+  "if(dp&&fp&&dp[1]!=fp[1])set('d','x','Is for '+fp[1],'Wrong display type: this logger has '+dp[1]+', the file is for '+fp[1]+'.');"
+  "else if(ds&&fs&&ds[1]!=fs[1])set('d','x','Is for '+fs[1],'Wrong screen size: this logger has the '+ds[1]+' display, the file is for '+fs[1]+'.');"
+  "else if(dp&&fp)set('d','v',fp[1]+(fs?' '+fs[1]:'')+' is correct');"
+  "else set('d','w','Display unknown','The display type could not be read from the file name.');"
+  "var a=ver(DEV.fw),b=ver(n);"
+  "if(a&&b){var c=cmp(b,a),nm=function(x){return x[0]+'.'+x[1]+x[2]};"
+  "if(c>0)set('v','v','Newer ('+nm(b)+')');"
+  "else if(c==0)set('v','w','Same version','This is the same version as the running firmware ('+nm(b)+').');"
+  "else set('v','w','Older ('+nm(b)+')','This is an older version ('+nm(b)+') than the running firmware ('+nm(a)+').')}"
+  "else set('v','w','Version unknown','The version could not be read from the file name, so it was not compared.');"
+  "var col={v:'#1a9d54',w:'#d48806',x:'var(--bad)'},sy={v:'\\u2713',w:'!',x:'\\u2717'};"
+  "['v','d','p'].forEach(function(r){var e=R[r],c=document.getElementById('c-'+r);if(c)c.innerHTML=e?'<span style=\"color:'+col[e[0]]+'\"><b>'+sy[e[0]]+'</b> '+e[1]+'</span>':''});"
+  "window.BLK=B;window.WRN=W}"
   "document.getElementById('upload_form').addEventListener('submit', function(e){"
   "e.preventDefault();"
   "if (!document.getElementById('file').files.length) { alert('Choose a .bin file first'); return; }"
+  "if (window.BLK) { alert(window.BLK); return; }"
+  "if (window.WRN && !confirm(window.WRN + '\\n\\nUpdate anyway?')) return;"
   "var prg = document.getElementById('prg');"
   "var bar = document.getElementById('bar');"
   "var xhr = new XMLHttpRequest();"
@@ -1278,13 +1301,26 @@ void OTA_setup(void) {
   server.on("/firmware", HTTP_GET, []() {
     lastHttpMs = millis();  //a person on this page is here, for the soft AP grace
     makeLoginString();
-    server.sendHeader("Connection", "close");
-    server.send(200, "text/html", loginIndex);
+    SendHTML_Header();
+    webpage += loginIndex;
+    append_page_footer();
+    SendHTML_Content();
+    SendHTML_Stop();
   });
   server.on("/serverIndex", HTTP_GET, []() {
     lastHttpMs = millis();  //a person on this page is here, for the soft AP grace
-    server.sendHeader("Connection", "close");
-    server.send(200, "text/html", serverIndex);
+    SendHTML_Header();
+    {
+      int f = serverIndex.indexOf("<form method='POST'");  //the info table goes in front of the form
+      webpage += serverIndex.substring(0, f);
+      webpage += firmwareInfoTable(true);
+      webpage += serverIndex.substring(f);
+      const esp_partition_t* rp = esp_ota_get_running_partition();
+      webpage += "<script>var DEV={fw:'" + String(SW_version) + "',disp:'" + String(E_paper_version) + "',part:" + String(rp ? rp->size : 0) + "}</script>";
+    }
+    append_page_footer();
+    SendHTML_Content();
+    SendHTML_Stop();
   });
   // Favicons (PNG, cached by the browser for a week).
   auto icon = [](const uint8_t* data, size_t len) {

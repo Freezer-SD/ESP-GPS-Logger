@@ -523,6 +523,38 @@ void GPSTC_info(char *GPSTC_post) {
   sprintf(tekst,"<input type=\"submit\" name=\"Submit\" value=\"Submit this session to the GPS Team Challenge website\"></form>\r</html>");
   strcat(GPSTC_post, tekst);
 }
+//GPS Team Challenge page of the web interface (/gpstc): the same results as GPSTC_info, in the style of the other pages.
+void GPSTC_page(String& o) {
+  char t[160];
+  o += F("<div class='fhead'><h3>GPS Team Challenge</h3></div><div class='card'>");
+  if (RTC_year > 2000) snprintf(t, sizeof(t), "<p class='sub'>Category results of the last session, date %d-%d-%d.</p>", RTC_year, RTC_month, RTC_day);
+  else snprintf(t, sizeof(t), "<p class='sub'>No session results yet: they appear here after the first finished session.</p>");
+  o += t;
+  o += F("<div class='scroll'><table id='esplogger' class='num'><tr><th>Category</th><th>Speed (kn)</th><th>Speed (km/h)</th></tr>");
+  struct { const char* n; float kn; float kmh; } r[] = {
+    {"2 sec", RTC_max_2s_knots, RTC_max_2s}, {"5*10 sec", RTC_avg_10s_knots, RTC_avg_10s}, {"1 hour", RTC_1h_knots, RTC_1h},
+    {"alfa500", RTC_alp_knots, RTC_alp}, {"1852 m", RTC_mile_knots, RTC_mile}};
+  for (int i = 0; i < 5; i++) {
+    snprintf(t, sizeof(t), "<tr><td>%s</td><td><b>%.3f</b></td><td>%.3f</td></tr>", r[i].n, r[i].kn, r[i].kmh);
+    o += t;
+  }
+  snprintf(t, sizeof(t), "<tr><td>Distance</td><td><b>%.3f</b></td><td>km</td></tr></table></div>", RTC_distance);
+  o += t;
+  o += F("<form method='POST' action='https://gpsteamchallenge.com.au/sailor_session/post'><input type='hidden' name='load_from_post' value='true'>");
+  snprintf(t, sizeof(t), "<input type='hidden' name='date' value='%d-%02d-%02d'>", RTC_year, RTC_month, RTC_day);
+  o += t;
+  struct { const char* n; float v; bool m; } f[] = {
+    {"2_sec_peak", RTC_max_2s_knots, true}, {"5x10", RTC_avg_10s_knots, true}, {"1_hour", RTC_1h_knots, true},
+    {"alpha_500", RTC_alp_knots, true}, {"nautical_mile", RTC_mile_knots, true}, {"distance", RTC_distance, false}};
+  for (int i = 0; i < 6; i++) {
+    snprintf(t, sizeof(t), "<input type='hidden' name='%s' value='%.3f'>", f[i].n, f[i].v);
+    o += t;
+    //the field names of the method keys are those of the original page (distane_calc_method is the spelling of the site)
+    snprintf(t, sizeof(t), "<input type='hidden' name='%s_calc_method' value='D'>", i == 5 ? "distane" : f[i].n);
+    o += t;
+  }
+  o += F("<input type='submit' class='btn' style='white-space:normal;max-width:100%;border-radius:18px' value='Submit this session to the GPS Team Challenge website'></form></div>");
+}
 void Update_bat(void){
     analog_bat = analogRead(PIN_BAT);
     analog_mean=analog_bat*0.02+analog_mean*0.98;
