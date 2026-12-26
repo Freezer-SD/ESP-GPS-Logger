@@ -178,7 +178,7 @@ R"=====(
 #ifndef NO_WEB_SCREENS
 R"=====(
 .scard{margin:0 0 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 14px}
-.shead{display:flex;align-items:center;gap:4px}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .shead h4{margin:0;font-size:1rem}
 .sinfo{font-size:.85rem;margin:-4px 0 0}
 .scode{display:flex;gap:8px;align-items:center;font-size:.8rem}
@@ -217,7 +217,10 @@ R"=====(
 .swarn{color:var(--bad);font-size:.85rem;margin:0}
 .bad{color:var(--bad)}
 .ok{color:var(--acc2)}
-.ssave{position:sticky;bottom:calc(var(--wxh,0px) + 8px);display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 8px;box-shadow:0 2px 10px #0002;width:max-content;max-width:100%}
+body.scrpg #wx{padding-left:var(--svw,0px)}
+body.scrpg main.container{padding:6px 6px 0}
+body.scrpg .scard{padding-left:10px;padding-right:10px}
+.ssave{position:fixed;z-index:8;left:10px;bottom:8px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 20px)}
 .ssave .btn{margin:0;padding:7px 24px}
 @media(min-width:760px){.scard{grid-template-columns:minmax(0,1fr) auto;column-gap:18px;align-items:start}
 .scard>*{grid-column:1}.scard>.spv{grid-column:2;grid-row:1/span 5;position:sticky;top:56px}.scard>.sopt{grid-column:1/-1}}
@@ -596,7 +599,7 @@ var u='/preview?k='+(stat?'stat':'speed')+'&s='+encodeURIComponent(scrStr([e],st
 return '<div class="spv" style="width:'+(D.pw+18)+'px"><div class="spvh"><b>Screen '+(i+1)+'</b>'+(e.d?'<span class="spg"><button class="'+(pg?'':'on')+'" data-p="0">1-5</button><button class="'+(pg?'on':'')+'" data-p="1">6-10</button></span>':'')+'</div>'+
 (function(){var n=!stat&&scrLarge(e)?scrCount(e):1;return '<img class="sprev" width="'+D.pw+'" height="'+D.ph+'" alt="" data-src="'+u+(n>1?'&ph=0" data-n="'+n+'" data-u="'+u+'"':'"')+'>'+(n>1?'<div class="sdesc sph">1 / '+n+' \u00b7 alternates every '+D.pint+' s</div>':'')})()+'<div class="sdesc">'+scrDesc(stat,e)+(!stat&&(e.al||'1789'.indexOf(e.c)>=0)?' \u00b7 Alfa priority':'')+'</div></div>'}
 function card(k){var key=k[0],stat=k[1],L=lists[key],max=key=='stat_screen'?D.max[0]:D.max[1],code=scrStr(L,stat),s=cur(key);
-var h='<div class="card scard" data-k="'+key+'"><div class="shead"><h4>'+k[2]+'</h4><span class="shb">'+(stat?'<button class="sflt'+(SA[key]?' on':'')+'" title="Show all screen types">Filter</button>':'')+'<button class="ti sinfo-b" title="Info">&#9432;</button></span></div><p class="sub sinfo hide">'+k[3]+'</p>';
+var h='<div class="card scard" data-k="'+key+'"><div class="shead">'+tabsHtml()+'<span class="shb">'+(stat?'<button class="sflt'+(SA[key]?' on':'')+'" title="Show all screen types">Filter</button>':'')+'<button class="ti sinfo-b" title="Info">&#9432;</button></span></div><p class="sub sinfo hide">'+k[3]+'</p>';
 h+='<div class="scode"><input class="scin" value="'+code+'" maxlength="'+max+'" aria-label="'+key+'" spellcheck="false"><span class="sub'+(code.length>max?' bad':'')+'">'+code.length+'/'+max+'</span></div>';
 h+=prev(key,stat)+(stat?'':'<p class="sub" style="margin:0">Rows come one after another (magnet / button, or every speed_screen_time s). Values with \u21c4 alternate on one screen every param_interval s; click \u21c4 to swap two values. </p>')+'<ol class="slist">';
 L.forEach(function(e,i){var pars=SPAR.filter(function(p){return scrOk(stat,e.c,p,false)}),tv=stat?stTpl(e.c):e.c,tt=stat&&!SA[key]&&/^T:(top5|graph|runs)$/.test(tv)?tv.slice(2):'',ops;
@@ -627,11 +630,12 @@ h+='<div class="sopt">'+o+'<p class="sub">L = large, one value in the corner; B 
 return h+'</div>'}
 // Sub pages Speed / Stats (/ GPIO12): the heading becomes a switch, only that list is shown; Save saves all.
 var TABS=[['speed_screen','Speed'],['stat_screen','Stats'],['gpio12_screen','GPIO12']],tab='speed_screen';try{tab=localStorage.getItem('scrTab')||tab}catch(x){}
-function tabs(){var fh=document.querySelector('.fhead h3');if(!fh)return;var T=TABS.filter(function(t){return t[0]!='gpio12_screen'||D.gpioOn});if(!T.some(function(t){return t[0]==tab}))tab=T[0][0];
-fh.innerHTML='<span class="stabs">'+T.map(function(t){return '<button type="button" data-k="'+t[0]+'"'+(t[0]==tab?' class="on"':'')+'>'+t[1]+'</button>'}).join('')+'</span>';
-fh.querySelectorAll('button').forEach(function(b){b.onclick=function(){tab=b.dataset.k;try{localStorage.setItem('scrTab',tab)}catch(x){}draw();window.scrollTo(0,0)}})}
-function draw(){var h='';tabs();KEYS.forEach(function(k){if(k[0]==tab&&(k[0]!='gpio12_screen'||D.gpioOn))h+=card(k)});
-h+='<div class="ssave"><button class="btn" id="s-save">Save</button><span id="s-msg" class="sub">'+(dirty?'Not saved yet':last)+'</span></div>';box.innerHTML=h;
+function tabsHtml(){var T=TABS.filter(function(t){return t[0]!='gpio12_screen'||D.gpioOn});if(!T.some(function(t){return t[0]==tab}))tab=T[0][0];
+return '<span class="stabs">'+T.map(function(t){return '<button type="button" data-k="'+t[0]+'"'+(t[0]==tab?' class="on"':'')+'>'+t[1]+'</button>'}).join('')+'</span>'}
+function bindTabs(){box.querySelectorAll('.stabs button').forEach(function(b){b.onclick=function(){tab=b.dataset.k;try{localStorage.setItem('scrTab',tab)}catch(x){}draw();window.scrollTo(0,0)}})}
+function draw(){var h='';KEYS.forEach(function(k){if(k[0]==tab&&(k[0]!='gpio12_screen'||D.gpioOn))h+=card(k)});
+h+='<div class="ssave"><button class="btn" id="s-save">Save</button><span id="s-msg" class="sub">'+(dirty?'Not saved yet':last)+'</span></div>';box.innerHTML=h;bindTabs();
+var sv=box.querySelector('.ssave');document.body.classList.add('scrpg');if(sv&&window.ResizeObserver)new ResizeObserver(function(){document.documentElement.style.setProperty('--svw',(sv.offsetWidth+20)+'px')}).observe(sv);
 box.querySelectorAll('.scard').forEach(function(c){var key=c.dataset.k,stat=key!='speed_screen',L=lists[key];
 function ch(){dirty=true;draw()}
 var sf=c.querySelector('.sflt');if(sf)sf.onclick=function(){SA[key]=!SA[key];draw()};
