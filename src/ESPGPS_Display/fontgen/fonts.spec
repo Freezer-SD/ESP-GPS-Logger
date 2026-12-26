@@ -9,6 +9,8 @@
 #            DejaVu Sans Bold for the speed digits)
 #   cap      digit height in pixels (max 127)
 #   charset  text (ASCII) | digits (-./0-9:) | caps (A-Z)
+#   large    optional: left out of the set when SMALL_FONTSET is defined (Definitions.h,
+#            the bin for the small partition); a text then gets the next smaller size
 #
 # Each set lists only the sizes its panel uses: the PC renderer (native_render in
 # the ESPGPS_Display library, "usage") renders all 104 screens with several
@@ -40,8 +42,8 @@
 213  wide    73  digits
 213  bold    80  digits
 213  bold   108  digits
-213  bold   114  digits
-213  bold   120  digits
+213  bold   114  digits  large
+213  bold   120  digits  large
 213  regular  7  text
 213  mono    14  text
 

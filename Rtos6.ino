@@ -297,7 +297,9 @@ void setup() {
       Serial.print("Actieve Hostname op ESP32: ");
       Serial.println(WiFi.getHostname()); 
       Wifi_on=true;
+#ifndef NO_FTP
       ftpSrv.begin("esp32","esp32");    //username, password for ftp
+#endif
       OTA_setup();  //start webserver for over the air update
       }
   else{
@@ -462,13 +464,17 @@ void taskOne( void * parameter )
         }
        }
    if((WiFi.status() == WL_CONNECTED)|SoftAP_connection){
+#ifndef NO_FTP
         ftpSrv.handleFTP();        //make sure in loop you call handleFTP()!! 
+#endif
         // Geen dnsServer.processNextRequest() meer: de DNS-server wordt nergens
         // gestart, maar elke aanroep vroeg wel 1460 bytes (WiFiUDP::parsePacket).
         // Tijdens een HTTPS-upload is het geheugen krap; mislukte die vraag, dan
         // herstartte de logger (abort op core 1).
         server.handleClient();
+#ifndef NO_FTP
         ftpStatus=ftpSrv.cmdStatus;//for e-paper
+#endif
         // Init and get the time if WLAN, create "Archive" dir if not present
         if(WiFi.status() == WL_CONNECTED){
           Wifi_rssi = WiFi.RSSI();

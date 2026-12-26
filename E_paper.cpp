@@ -1330,6 +1330,7 @@ void Update_screen(int screen) {
   refresh_started = millis();
 }
 
+#ifndef NO_WEB_SCREENS
 // Web preview (Screens tab): draws one screen definition with the live data
 // into a 1-bit BMP. Returns the malloc'd BMP (caller frees) or nullptr.
 uint8_t* previewBmp(const ScreenDef& d, bool stat, int font, int phase, size_t& len) {
@@ -1376,6 +1377,7 @@ uint8_t* previewBmp(const ScreenDef& d, bool stat, int font, int phase, size_t& 
   return bmp;
 }
 
+#endif  // NO_WEB_SCREENS
 #endif
 
 // Screen_def.h
