@@ -81,6 +81,14 @@
 #define FORMAT_LITTLEFS_IF_FAILED true
 #define MAX_API_KEY_LENGTH 50
 #define AUTO_UPLOAD_SPEEDSURF
+// Left out of the bin for the small partition (V6, without AUTO_UPLOAD_SPEEDSURF), so that it fits in 1.25 MB.
+// Each one can also be switched off by hand in a V7 bin.
+#ifndef AUTO_UPLOAD_SPEEDSURF
+#define NO_WEB_SCREENS     // no Screens tab with screen pictures; speed_screen / stat_screen are set on the Configuration page
+#define NO_FTP             // no FTP server; files via the web page
+#define SMALL_FONTSET      // without the two largest speed fonts (2.13": 114 and 120 px); those screens use 108 px
+#define NO_ESP_GPS_ICON      // phone home screen icon: the 32 px favicon instead of the 180 px icon
+#endif
 // E-paper: one firmware (bin) per panel resolution, choose one:
 #define PANEL_RES_213          // 2.13" 250x122: BN, B74, B73, B72, B1 (type via "display" in config.txt / web page)
 //#define PANEL_RES_266        // 2.66" 296x152: BN266

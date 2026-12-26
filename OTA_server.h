@@ -354,6 +354,7 @@ void fileOp() {
       if (ok && act == "posted") postedAdd(svc, path);
       if (ok && act == "unpost") postedRewrite(postedKey(path), "", svc);
     }
+#ifdef AUTO_UPLOAD_SPEEDSURF  // V6 has no upload task: no $.gpy from the web page
     else if (act == "upload") {
       // Queue for speedsurf.app: x.gpy / x!.gpy -> x$.gpy (the upload task sends it).
       String low = path;
@@ -365,6 +366,7 @@ void fileOp() {
         ok = logFs().rename(path, stem + GPY_WACHTRIJ);
       }
     }
+#endif
     else if (act == "archive") ok = logFs().rename(path, "/Archive/" + baseName(path));
     else if (act == "restore") ok = logFs().rename(path, "/" + baseName(path));
     ok ? done++ : skipped++;
@@ -749,6 +751,7 @@ void sendConfigResult(const String& message) {
   SendHTML_Stop();
 }
 
+#ifndef NO_WEB_SCREENS
 // ---------------------------------------------------------------------------
 // Screens tab: stat and speed screens (Screen_def.h). Reads the current
 // settings, the page script builds the editor, the save changes only these
@@ -888,6 +891,7 @@ void screensSave() {
   config.field_actual = activeSpeed.code;
   answer(200, F("Saved in config.txt and active now"));
 }
+#endif  // NO_WEB_SCREENS
 
 //Returns a form field as raw JSON number text (for serialized()), or the fallback if the field
 //is empty or not a plain decimal number. serialized() writes the text 1:1 into the json, so an
@@ -1300,7 +1304,11 @@ void OTA_setup(void) {
   server.on("/app.js", HTTP_GET, [asset]() { asset(app_js, "application/javascript"); });
   server.on("/favicon.ico", HTTP_GET, [icon]() { icon(kFavicon32, kFavicon32_len); });
   server.on("/favicon.png", HTTP_GET, [icon]() { icon(kFavicon32, kFavicon32_len); });
+#ifdef NO_ESP_GPS_ICON
+  server.on("/esp-gps-icon-180.png", HTTP_GET, [icon]() { icon(kFavicon32, kFavicon32_len); });
+#else
   server.on("/esp-gps-icon-180.png", HTTP_GET, [icon]() { icon(kEspGpsIcon180, kEspGpsIcon180_len); });
+#endif
   server.on("/status.json", HTTP_GET, []() {  // header chips of the web pages
     server.sendHeader("Cache-Control", "no-cache");
     server.send(200, "application/json", statusJson());
@@ -1314,10 +1322,14 @@ void OTA_setup(void) {
   server.on("/posted", HTTP_GET, postedList);
   server.on("/files.json", HTTP_GET, filesJson);
   server.on("/results", HTTP_GET, resultsPage);
+#ifndef NO_WEB_SCREENS
   server.on("/screens", HTTP_GET, screensPage);
   server.on("/screens.json", HTTP_GET, screensJson);
   server.on("/screens", HTTP_POST, screensSave);
+#endif
+#ifndef NO_WEB_SCREENS
   server.on("/preview", HTTP_GET, screenPreview);
+#endif
   server.on("/upload", File_Upload);
   server.on("/gpstc",GPSTC_Upload);
   server.on("/sleep", HTTP_POST, Web_sleep);

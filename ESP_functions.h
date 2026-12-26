@@ -206,7 +206,9 @@ class Button_push{
             int max_pulse_time; 
             int max_button_count;        
 };
+#ifndef NO_FTP
 FtpServer ftpSrv;  
+#endif
 GPS_data Ublox; // create an object storing GPS_data !
 GPS_SAT_info Ublox_Sat;//create an object storing GPS_SAT info !
 GPS_speed M100(100);

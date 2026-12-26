@@ -9,6 +9,11 @@ inline String kortApiKey(const String& key) {
   return key;
 }
 //header file readable
+#ifdef NO_WEB_SCREENS
+#define SCREENS_TAB_HINT ""
+#else
+#define SCREENS_TAB_HINT " Easier: the <a href='/screens'>Screens</a> tab."
+#endif
 const char html_header[] PROGMEM = R"=====(
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -34,7 +39,11 @@ const char html_header[] PROGMEM = R"=====(
 <div id="wx" class="hide"><span id="wx-sky"></span><b id="wx-temp"></b><svg class="arrow" id="wx-arrow" viewBox="0 0 24 24"><path d="M12 2l6 18-6-4-6 4z"/></svg><b id="wx-wind"></b><small id="wx-more"></small></div>
 </div></header>
 <nav><div class="container">
-<a href="/">Files</a><a href="/upload">Upload</a><a href="/results">Results</a><a href="/screens">Screens</a><a href="/config">Configuration</a><a href="/firmware">Firmware</a><a href="/gpstc">GPSTC</a><a href="https://github.com/RP6conrad/ESP-GPS-Logger" target="_blank">GitHub &#8599;</a>
+<a href="/">Files</a><a href="/upload">Upload</a><a href="/results">Results</a>)====="
+#ifndef NO_WEB_SCREENS
+R"=====(<a href="/screens">Screens</a>)====="
+#endif
+R"=====(<a href="/config">Configuration</a><a href="/firmware">Firmware</a><a href="/gpstc">GPSTC</a><a href="https://github.com/RP6conrad/ESP-GPS-Logger" target="_blank">GitHub &#8599;</a>
 </div></nav>
 <main class="container">
 <div id="prog" class="hide"><div id="prog-t"></div><div class="pbar"><i id="prog-b"></i></div><div class="pbar all"><i id="prog-a"></i></div></div>
@@ -156,7 +165,9 @@ dialog#info h4{margin-bottom:6px}dialog#info p{margin-bottom:12px}
 .rtab th:first-child,.rtab td:first-child{position:sticky;left:0;background:var(--card);text-align:left;z-index:1}.rtab th:first-child{z-index:3}
 .rtab td.rv,.rtab th.rv{text-align:left}.rtab td.rv{color:var(--muted)}.rtab tbody tr{cursor:pointer}.rtab tbody tr:hover td{background:var(--bg)}
 @media(max-width:520px){.rtab{font-size:.8rem}.rtab th,.rtab td{padding:6px 5px}}
-/* Screens tab */
+/* Screens tab */)====="
+#ifndef NO_WEB_SCREENS
+R"=====(
 .scard{margin:0 0 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 14px}
 .shead{display:flex;align-items:center;gap:4px}
 .shead h4{margin:0;font-size:1rem}
@@ -221,7 +232,9 @@ dialog#info h4{margin-bottom:6px}dialog#info p{margin-bottom:12px}
 .slist .sfld{flex:1 1 calc(100% - 40px)}.slist .sfld .spx{flex:1 1 auto;max-width:none}.slist .sx{flex:0 0 32px;text-align:center}.slist .splus{margin-left:auto;padding:4px 14px}.slist li::before{top:6px;margin-top:0}}
 .sxx,.splus{margin:0 0 0 2px;padding:2px 7px;font-size:.85rem;line-height:1.2;border-radius:6px;background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none;min-width:0}
 .splus{color:var(--acc);border-color:var(--acc)}
-)=====";
+)====="
+#endif
+;
 const char app_js[] PROGMEM = R"=====(var $=function(i){return document.getElementById(i)},P=location.pathname;
 // Day/night: automatic (follows the device), light or dark; remembered.
 var TI={auto:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2v14a7 7 0 0 1 0-14z',light:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 2.8l2.1 2.1-1.4 1.4-2.1-2.1zm13.4 13.4 2.1 2.1-1.4 1.4-2.1-2.1zM2.8 19.8l2.1-2.1 1.4 1.4-2.1 2.1zM16.2 6.3l2.1-2.1 1.4 1.4-2.1 2.1z',dark:'M14 2a10 10 0 1 0 8 15.9A8 8 0 0 1 14 2z'};
@@ -244,13 +257,19 @@ var h=hrs(s.storeH),f=mb(s.freeKB);chip('c-sd',M.sd=='mb'?f:h,0,(M.sd=='mb'?h+' 
 function showBat(){var s=S;if(!s)return;var p=s.batPct+' %',v=s.bat.toFixed(2)+' V';chip('c-bat',M.bat=='v'?v:p,0,(M.bat=='v'?p:v)+' \u00b7 click to switch')}
 function flip(k,a,b,f){M[k]=M[k]==a?b:a;try{localStorage.setItem('m-'+k,M[k])}catch(e){}f()}
 window.addEventListener('DOMContentLoaded',function(){$('c-sd').onclick=function(){flip('sd','h','mb',showSd)};$('c-bat').onclick=function(){flip('bat','pct','v',showBat)}});
-// Auto upload: the label of the queued files follows the upload task; reload when a file is done.
+)====="
+#ifdef AUTO_UPLOAD_SPEEDSURF
+R"=====(// Auto upload: the label of the queued files follows the upload task; reload when a file is done.
 function upq(s){var q=document.querySelectorAll('.upq'),u=s.up;if(!q.length||!u)return;
 var t=u.busy?'uploading '+Math.round(u.bytes/1024)+' KB':'upload queued'+(u.msg&&!/^Uploaded/.test(u.msg)?' \u2013 '+u.msg:'');
 q.forEach(function(b,i){b.textContent=i?'upload queued':t;b.title=u.msg?'Last attempt: '+u.msg:'Waiting for the logger (checks every 10 s)'});
 if(/^(Uploaded|Rejected)/.test(u.msg)&&!u.busy&&(upq.was||upq.last!==undefined&&upq.last!=u.msg))location.reload();upq.last=u.msg;upq.was=u.busy;
 clearTimeout(upq.t);upq.t=setTimeout(function(){if(!document.hidden)status()},u.busy?3000:10000)}
-function status(){if(busy)return;fetch('/status.json').then(function(r){return r.json()}).then(function(s){S=s;upq(s);
+)====="
+#else
+"function upq(){}\n"
+#endif
+R"=====(function status(){if(busy)return;fetch('/status.json').then(function(r){return r.json()}).then(function(s){S=s;upq(s);
 $('dev').textContent=s.name||'ESP-GPS-Logger';$('fw').textContent=s.fw+' \u00b7 '+s.display+' \u00b7 '+s.unit;
 chip('c-time',s.time||'--:--',0,s.date);
 var g=$('c-sig');if(s.wifi){g.querySelector('use').setAttribute('href','#i-wifi');chip('c-sig',s.wifi.ap?'AP':s.wifi.rssi+' dBm',0,s.wifi.ssid+' \u00b7 '+s.wifi.ip)}
@@ -486,7 +505,9 @@ var rf=function(){var w=box.querySelector('.rwrap');if(!w)return;var wx=$('wx'),
 resLoad(function(i,n){box.innerHTML='<p class="sub">Reading session '+i+' of '+n+'… (only the first time)</p>'},function(r){R=r;u=resUnit(R);draw()})}
 var MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 window.addEventListener('DOMContentLoaded',function(){if($('res'))resPage()});
-// Screens tab: stat and speed screens (firmware Screen_def.h)
+)====="
+#ifndef NO_WEB_SCREENS
+R"=====(// Screens tab: stat and speed screens (firmware Screen_def.h)
 var SPAR=['1s','2s','10s','0.5h','1h','100m','250m','500m','NM','Alfa','Trk'],
 SDIST=['100m','250m','500m','NM','Alfa'],
 LVAR=['act','run','max','avg','min'],LVARN={act:'current',run:'this run',max:'session best',avg:'average top 5',min:'5th of top 5'},
@@ -646,7 +667,9 @@ function load(){ver=Date.now();fetch('/screens.json',{cache:'no-store'}).then(fu
 lists.speed_screen.forEach(function(e){var y=scrSty(e);e.set=true;e.L=y.L;e.B=y.B;e.T=y.T});if(D.font){D.font=0;dirty=true;last='Converted from speed_large_font, not saved yet'}draw()}).catch(function(x){console.log(x&&x.stack);box.innerHTML='<p class="bad">Could not read the settings.</p>'})}
 window.addEventListener('beforeunload',function(ev){if(dirty){ev.preventDefault();ev.returnValue=''}});load()}
 window.addEventListener('DOMContentLoaded',function(){if($('scr'))scrPage()});
-)=====";
+)====="
+#endif
+;
 
 //Config Part
 const char html_config_header[] PROGMEM = R"=====(
@@ -718,7 +741,7 @@ void html_config(String& webpage){
     //speed_screen
   webpage += "<tr>\n<td>speed_screen</td><td>\n";
   webpage += "<input size='30' maxlength='64' type='text' required name='speed_screen' value="+attr(config.speed_screen)+">\n";
-  webpage += "</td><td>Speed_screens choice :  1=Auto switching between Run, Alfa & NM, 2=Run & NM, 3=Alfa, 4=NM, 5= Total distance, 6= 2s/10s, 7= Auto switching between Alfa & 500m, 8= Auto switching between Alfa & 1h, 9= Alfa, 1h, and good run. If more then 1 digit, toggle between separat digits : 841 toggle between 1,4 and 8 !<br>Optional parameter between brackets for screens 2, 6, A and B: 2(500m) = 500 m run / average, 6(500m,NM) = best 500 m / best NM, A(10s) = 10 s this run / session. Parameters: 1s 2s 10s 30m 1h 100m 250m 500m NM Alfa.<br>Template letters after the screen: l = large, b = bar, t = time (normal: font 0, without t font 1; large: the clock alternates), n = normal without bar/time, a = Alfa priority. Font 0 = bt, font 1 = b. Parameters compact, one character each: 1 2 X(10s) T(30min) H(1h) C(100m) Q(250m) D(500m) N(NM) A(Alfa) K(track) S(distance) R(run distance) G(gate) E(exit) L(line) P(track time) O(clock), optionally followed by c(current) r(run) m(max) a(avg) l(5th of top 5). Two parameters alternate. Example: 1b6l(2rXm)7b(DrDa). Max 64 characters. Easier: the <a href='/screens'>Screens</a> tab.</td>\n</tr>\n";  
+  webpage += "</td><td>Speed_screens choice :  1=Auto switching between Run, Alfa & NM, 2=Run & NM, 3=Alfa, 4=NM, 5= Total distance, 6= 2s/10s, 7= Auto switching between Alfa & 500m, 8= Auto switching between Alfa & 1h, 9= Alfa, 1h, and good run. If more then 1 digit, toggle between separat digits : 841 toggle between 1,4 and 8 !<br>Optional parameter between brackets for screens 2, 6, A and B: 2(500m) = 500 m run / average, 6(500m,NM) = best 500 m / best NM, A(10s) = 10 s this run / session. Parameters: 1s 2s 10s 30m 1h 100m 250m 500m NM Alfa.<br>Template letters after the screen: l = large, b = bar, t = time (normal: font 0, without t font 1; large: the clock alternates), n = normal without bar/time, a = Alfa priority. Font 0 = bt, font 1 = b. Parameters compact, one character each: 1 2 X(10s) T(30min) H(1h) C(100m) Q(250m) D(500m) N(NM) A(Alfa) K(track) S(distance) R(run distance) G(gate) E(exit) L(line) P(track time) O(clock), optionally followed by c(current) r(run) m(max) a(avg) l(5th of top 5). Two parameters alternate. Example: 1b6l(2rXm)7b(DrDa). Max 64 characters." SCREENS_TAB_HINT "</td>\n</tr>\n";  
   //speed_large_font: only the default of speed screens without letters (set per screen with L/B/T)
   webpage += "<input type='hidden' name='speed_large_font' value='"+String(config.speed_large_font)+"'>\n";
   //speed_screen_time + param_interval
@@ -735,7 +758,7 @@ void html_config(String& webpage){
   //stat_screen
   webpage += "<tr>\n<td>stat_screen</td><td>\n";
   webpage += "<input size='30' maxlength='64' type='text' required name='stat_screen' value="+attr(config.stat_screen)+">\n";
-  webpage += "</td><td>Stat_screens choice : every character shows the according stat_screen after each other.<br>Optional parameter between brackets: top 5 (5 8 9 A F G) any parameter, 9(500m) = top 5 500 m; 4(2s) = runs overview 2 s; 7(500m) = graph 500 m (1s 2s 10s 100m 250m 500m NM Alfa; max 3 distance/Alfa graphs). A lowercase d after a top 5 adds ranks 6-10: 9(Trk)d. Parameters: 1s 2s 10s 30m 1h 100m 250m 500m NM Alfa Trk, or compact 1 2 X T H C Q D N A K (9(D)d = top 5 500 m with 6-10). Max 64 characters. Easier: the <a href='/screens'>Screens</a> tab.</td>\n</tr>\n";  
+  webpage += "</td><td>Stat_screens choice : every character shows the according stat_screen after each other.<br>Optional parameter between brackets: top 5 (5 8 9 A F G) any parameter, 9(500m) = top 5 500 m; 4(2s) = runs overview 2 s; 7(500m) = graph 500 m (1s 2s 10s 100m 250m 500m NM Alfa; max 3 distance/Alfa graphs). A lowercase d after a top 5 adds ranks 6-10: 9(Trk)d. Parameters: 1s 2s 10s 30m 1h 100m 250m 500m NM Alfa Trk, or compact 1 2 X T H C Q D N A K (9(D)d = top 5 500 m with 6-10). Max 64 characters." SCREENS_TAB_HINT "</td>\n</tr>\n";  
   
   //Stat_screens_time
   webpage += "<tr>\n<td>Stat_screens_time</td><td>\n";
