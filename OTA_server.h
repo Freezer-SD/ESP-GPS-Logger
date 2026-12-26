@@ -763,7 +763,7 @@ void sendConfigResult(const String& message) {
 // keys in config.txt and applies them at once (no reboot).
 void screensPage() {
   SendHTML_Header();
-  webpage += F("<div class='fhead'><h3>Screens</h3></div><div id='scr'><p class='sub'>Reading the settings...</p></div>");
+  webpage += F("<div id='scr'><p class='sub'>Reading the settings...</p></div>");
   append_page_footer();
   SendHTML_Content();
   SendHTML_Stop();
