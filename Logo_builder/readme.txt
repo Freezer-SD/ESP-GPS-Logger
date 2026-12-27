@@ -34,6 +34,7 @@ Flip horizontally Mirrors the image left to right (same as "Flip: horizontally"
                   in image2cpp).
 Bit 1 = light     Off: dark pixel = bit 1. On: light pixel = bit 1
                   (image2cpp default).
+Screen            Quick choice: 2.13" screen = 44x44, 2.66" screen = 56x56 (sets Size).
 Size              Canvas size in pixels (8-128). Default 44. Use 44 for the 2.13" screen, 56 for the 2.66" screen.
 
 PREVIEW

@@ -103,6 +103,12 @@ class App(tk.Tk):
         ttk.Checkbutton(left, text="Bit 1 = light (image2cpp default)",
                         variable=self.var_light, command=self._refresh).pack(anchor="w", pady=(4, 12))
 
+        ttk.Label(left, text="Screen").pack(anchor="w")
+        ttk.Radiobutton(left, text='2.13" screen: 44 x 44', value=44,
+                        variable=self.var_size).pack(anchor="w")
+        ttk.Radiobutton(left, text='2.66" screen: 56 x 56', value=56,
+                        variable=self.var_size).pack(anchor="w", pady=(0, 8))
+
         row = ttk.Frame(left)
         row.pack(anchor="w", pady=(0, 12))
         ttk.Label(row, text="Size:").pack(side="left")
