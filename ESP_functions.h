@@ -76,7 +76,9 @@ char TimeZone[64] ="GMT0";
 int sdTrouble=0;
 bool sdOK = false;
 bool button = false;
+#ifndef NO_LITTLEFS
 bool LITTLEFS_OK;
+#endif
 bool reed = false;
 bool deep_sleep = false;
 bool Wifi_on=true;

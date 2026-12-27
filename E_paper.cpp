@@ -7,7 +7,7 @@
 #include "E_paper.h"
 #include "Definitions.h"
 #include "Screen_def.h"
-#include <LITTLEFS.h>
+#include "fs_select.h"
 #include <Preferences.h>
 #include <stdarg.h>
 // Board, sail and ESP-GPS logos, made at the native size of this panel
@@ -585,6 +585,7 @@ void Boot_screen(void) {
     st.s.footer.date = nullptr;
     st.set(0, false, "%s", E_paper_version);
     if (sdOK) st.set(1, false, "SD: %d MB", freeSpace);
+    else if (!LITTLEFS_OK) st.set(1, true, "No SD card");  // nothing can be logged
     if (LITTLEFS_OK) st.set(2, false, "Local: %d KB", (LITTLEFS.totalBytes() - LITTLEFS.usedBytes()) / 1024);
     show(true, [&](Adafruit_GFX& g) { return st.draw(g); });
     delay(BOOT_SCREEN_HOLD_MS);  // readable after the full refresh

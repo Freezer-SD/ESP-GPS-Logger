@@ -1,5 +1,5 @@
 #include "Screen_def.h"
-#include <LITTLEFS.h>
+#include "fs_select.h"
 #include "ff.h"  //FatFs, for sdCheckFile
 #include "Definitions.h"
 #include "Display_select.h"

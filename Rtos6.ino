@@ -27,7 +27,7 @@
 #include <esp32-hal.h>
 #include <time.h>
 #include "Definitions.h"
-#include <LittleFS.h>
+#include "fs_select.h"
 #include "track_speed.h"
 #include "ESP_functions.h"
 // 2.66" screen: GPIO19 is the DC line of the display, not a button
@@ -176,6 +176,12 @@ void setup() {
   if (!SD_MMC.begin("/sdcard", true)) {  
         sdOK = false;
         Serial.println("No SDCard found!");
+#ifdef NO_LITTLEFS
+        // No internal file system in this firmware: go on without logging, so
+        // Wi-Fi and the web pages (firmware update) still work.
+        Serial.println("No internal file system in this firmware: logging needs an SD card");
+        loadConfiguration(filename, filename_backup, config);  // nothing to read: the defaults
+#else
         if (!LITTLEFS.begin(FORMAT_LITTLEFS_IF_FAILED)) {
           Serial.println("LITTLEFS Mount Failed");
           return;
@@ -195,6 +201,7 @@ void setup() {
       Serial.print(F("Print config file..."));
       if (sdOK|LITTLEFS_OK) printFile(filename); 
     }
+#endif
   } 
   else {
         sdOK = true;Serial.println("SDCard found!");

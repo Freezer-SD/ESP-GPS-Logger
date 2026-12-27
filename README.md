@@ -48,6 +48,9 @@ From SW 7.0 the logger can upload its .gpy files to [SpeedSurf.app](https://spee
 - ESP32 version 1.06, but next file need a change : 
 - Change next file for compiling with Arduino IDE 2.02 (SD(esp32) to SD) C:\Users\andre\AppData\Local\Arduino15\packages\esp32\hardware\esp32\1.0.6\libraries\SD\library.properties
 - ArduinoJson version 6.17.2
+- Tools > Core Debug Level: **None** (default). Other levels add up to 18 KB of messages, the 6.x bin needs that room.
+- After a change of `app_css` or `app_js` in `OTA_html.h`: run `python3 web/gzip_web.py`. It makes `web_gz.h`, the gzip-compressed copy that the logger sends (the browser unpacks it). If you forget, the sketch does not compile and the error says so.
+- 6.x bin (without `AUTO_UPLOAD_SPEEDSURF`, small 1.25 MB partition): `Definitions.h` also leaves out the internal flash file system (`NO_LITTLEFS`), so this bin needs an SD card to log. Without an SD card the boot screen shows "No SD card"; Wi-Fi and the web pages, also the firmware update, still work. For a board that logs to its internal flash (16 MB flash, no SD card), build on request with the `NO_LITTLEFS` line removed.
 
 ##### Building manual / first flashing :
 

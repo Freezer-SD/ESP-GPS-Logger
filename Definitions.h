@@ -89,6 +89,8 @@
 #define NO_FTP             // no FTP server; files via the web page
 #define SMALL_FONTSET      // without the two largest speed fonts (2.13": 114 and 120 px); those screens use 108 px
 #define NO_ESP_GPS_ICON      // phone home screen icon: the 32 px favicon instead of the 180 px icon
+#define NO_LITTLEFS        // no internal flash file system: logging needs an SD card. Remove this line for a
+                           // bin for boards that log to the internal flash (16 MB flash, no SD card), on request
 #endif
 // E-paper: one firmware (bin) per panel resolution, choose one:
 #define PANEL_RES_213          // 2.13" 250x122: BN, B74, B73, B72, B1 (type via "display" in config.txt / web page)
