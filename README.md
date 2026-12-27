@@ -43,6 +43,28 @@ From SW 7.0 the logger can upload its .gpy files to [SpeedSurf.app](https://spee
 - New files are written as `name$.gpy`. After a successful upload they become `name.gpy`; a file the server refuses becomes `name!.gpy` and is not sent again. Only files in the root of the SD card are uploaded, not those in /Archive.
 - Back from 6.x to 7.x: check that AUTO UPLOAD is still ON.
 
+#### Flash size: what is left out, and why
+The 6.x bin must fit in the old 1.25 MB app partition (1,310,720 bytes). Most loggers are potted, so their USB port cannot be reached and the partition table can never be changed: they stay on 6.x and update over Wi-Fi only. These are the choices made to keep 6.x fitting, with the size each saves (measured on 6.x BN 2.13", Core Debug Level None, December 2026):
+
+| What | Saves | Where |
+|---|---|---|
+| Only the display drivers the logger uses are compiled (`src/GxEPD2`) | 79 KB | all bins |
+| One display driver per bin (`SINGLE_PANEL` in `Definitions.h`) | 39 KB | 6.x |
+| `app.css` and `app.js` stored gzip-compressed (`web/gzip_web.py`) | 24 KB (7.x: 52 KB) | all bins |
+| C++ error functions that abort at once (`size_stubs.cpp`) | 48 KB | all bins |
+| No internal flash file system (`NO_LITTLEFS`) | 26 KB | 6.x |
+| No FTP server (`NO_FTP`): files go through the web page | 17 KB | 6.x |
+| No Screens and Results tabs on the web page | | 6.x |
+| No auto upload to SpeedSurf.app (needs TLS) | about 300 KB, with the two tabs above | 6.x |
+| Core Debug Level None in the Arduino IDE | 18 KB | all bins |
+
+Assumptions behind these choices:
+- **All loggers in use are potted (no USB).** So an update can never change the partition table; a mistake that stops Wi-Fi or the web page cannot be undone. That is why 6.x keeps the web page and the firmware update working even without an SD card.
+- **Loggers log to an SD card.** Only a few boards (16 MB flash, no SD card) log to the internal flash. They get a 6.x bin with LittleFS on request (remove the `NO_LITTLEFS` line); it is about 27 KB larger and still fits.
+- **mDNS stays** (29 KB): the logger must stay reachable by its name.
+- **The firmware has no try/catch**, so a C++ error already ended in abort() and a restart; `size_stubs.cpp` does not change that, it only leaves out about 57 KB of unused stream and locale code that the error messages pulled in.
+- Result: 6.x BN 2.13" uses 1,188,918 bytes (122 KB free), 6.x 2.66" 1,251,426 bytes (59 KB free), 7.x about 1.49 MB of the 1.88 MB partition.
+
 #### Arduino / library versions : 
 - Arduino IDE 2.02
 - ESP32 version 1.06, but next file need a change : 
