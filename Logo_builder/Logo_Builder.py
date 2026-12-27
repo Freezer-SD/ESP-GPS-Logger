@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Bitmap to BIN (Windows window app) for e-paper: 1 bit per pixel, MSB first.
-Same layout as image2cpp (Horizontal, 1 bit per pixel). 48x48 -> 288 bytes.
+Same layout as image2cpp (Horizontal, 1 bit per pixel). A row is (width+7)/8 bytes, the unused bits at the end of a row are 0.
+For the ESP-GPS: 44x44 (264 bytes) for the 2.13" screen, 56x56 (392 bytes) for the 2.66" screen.
 
 Install:  pip install pillow      (tkinter is included with Python for Windows)
 Start:    double-click, or  python bitmap2bin_gui.py
@@ -52,10 +53,11 @@ def bits_to_bytes(bits):
     data = bytearray()
     for row in bits:
         for x0 in range(0, len(row), 8):
+            chunk = row[x0:x0 + 8]
             byte = 0
-            for b in row[x0:x0 + 8]:
+            for b in chunk:
                 byte = (byte << 1) | b
-            data.append(byte)
+            data.append(byte << (8 - len(chunk)))  # unused bits at the end of a row are 0
     return bytes(data)
 
 
@@ -73,7 +75,7 @@ class App(tk.Tk):
         self.var_threshold = tk.IntVar(value=128)
         self.var_flip = tk.BooleanVar(value=True)
         self.var_light = tk.BooleanVar(value=True)
-        self.var_size = tk.IntVar(value=48)
+        self.var_size = tk.IntVar(value=44)
 
         self._build()
         self.slider.set(128)  # only after building, because this calls _threshold
@@ -104,7 +106,7 @@ class App(tk.Tk):
         row = ttk.Frame(left)
         row.pack(anchor="w", pady=(0, 12))
         ttk.Label(row, text="Size:").pack(side="left")
-        ttk.Spinbox(row, from_=8, to=128, increment=8, width=5, textvariable=self.var_size,
+        ttk.Spinbox(row, from_=8, to=128, increment=4, width=5, textvariable=self.var_size,
                     command=self._refresh).pack(side="left", padx=6)
         ttk.Label(row, text="x same height").pack(side="left")
         self.var_size.trace_add("write", lambda *a: self._refresh())
@@ -145,12 +147,12 @@ class App(tk.Tk):
             n = int(self.var_size.get())
         except (tk.TclError, ValueError):
             return None
-        return n if 8 <= n <= 128 and n % 8 == 0 else None
+        return n if 8 <= n <= 128 else None
 
     def _refresh(self):
         size = self._size()
         if size is None:
-            self.lbl_info.config(text="Size must be divisible by 8 (8-128)")
+            self.lbl_info.config(text="Size must be 8-128 (44 for the 2.13\", 56 for the 2.66\")")
             return
         if self.source is None:
             self.canvas.delete("all")

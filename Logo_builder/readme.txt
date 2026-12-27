@@ -2,9 +2,9 @@ BITMAP TO BIN
 =============
 
 A small Windows program that converts a black-and-white image (for example a
-48x48 logo) into a raw .bin file for an ESP32 e-paper display. The output uses
+44x44 logo) into a raw .bin file for an ESP32 e-paper display. The output uses
 the same layout as image2cpp (Horizontal, 1 bit per pixel, MSB first), so a
-48x48 image is exactly 288 bytes.
+44x44 image is exactly 264 bytes (a row is (width+7)/8 bytes, the unused bits at the end of a row are 0).
 
 REQUIREMENTS
 ------------
@@ -24,7 +24,7 @@ HOW TO USE
    canvas. Transparent areas become white.
 2. Move the "Threshold" slider until the preview looks best.
 3. Tick "Flip horizontally" and/or "Bit 1 = light" if needed.
-4. Check the byte count under the options (48x48 = 288 bytes). For the ESP-GPS, 48x48 is mandatory !
+4. Check the byte count under the options. For the ESP-GPS the size has to be the size of the logos of the screen: 44x44 (264 bytes) for the 2.13" screen and 56x56 (392 bytes) for the 2.66" screen. A file of another size is ignored !
 5. Click "Save as .bin...". For the ESP-GPS, name as Logo1.bin (Board logo) and Logo2.bin (Sail logo) !
 
 OPTIONS
@@ -34,7 +34,7 @@ Flip horizontally Mirrors the image left to right (same as "Flip: horizontally"
                   in image2cpp).
 Bit 1 = light     Off: dark pixel = bit 1. On: light pixel = bit 1
                   (image2cpp default).
-Size              Canvas size in pixels, a multiple of 8 (8-128). Default 48.
+Size              Canvas size in pixels (8-128). Default 44. Use 44 for the 2.13" screen, 56 for the 2.66" screen.
 
 PREVIEW
 -------

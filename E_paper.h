@@ -130,8 +130,16 @@ extern RTC_DATA_ATTR float RTC_100m;
 extern RTC_DATA_ATTR float RTC_250m;
 extern RTC_DATA_ATTR int RTC_counter;
 extern RTC_DATA_ATTR int Awake_count;
-extern RTC_DATA_ATTR uint8_t Logo1[288];
-extern RTC_DATA_ATTR uint8_t Logo2[288];
+// Free logos from the SD card (/Logo1.bin board, /Logo2.bin sail): the size of the logos of this panel (LOGO_PX in Fonts/Logos_*.h),
+// one row = (width+7)/8 bytes, so 44x44 = 264 bytes (2.13") and 56x56 = 392 bytes (2.66")
+#ifdef PANEL_RES_266
+#define SD_LOGO_PX 56
+#else
+#define SD_LOGO_PX 44
+#endif
+#define SD_LOGO_BYTES (((SD_LOGO_PX + 7) / 8) * SD_LOGO_PX)
+extern RTC_DATA_ATTR uint8_t Logo1[SD_LOGO_BYTES];
+extern RTC_DATA_ATTR uint8_t Logo2[SD_LOGO_BYTES];
 extern RTC_DATA_ATTR bool Logo1_geladen;
 extern RTC_DATA_ATTR bool Logo2_geladen;
 //Simon

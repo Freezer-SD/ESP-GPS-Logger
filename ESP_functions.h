@@ -189,8 +189,8 @@ RTC_DATA_ATTR int RTC_bat_choice = 0;
 RTC_DATA_ATTR int RTC_highest_read = STARTVALUE_HIGHEST_READ;
 RTC_DATA_ATTR int T5_version = 0;
 RTC_DATA_ATTR int Awake_count = 0;
-RTC_DATA_ATTR uint8_t Logo1[288];
-RTC_DATA_ATTR uint8_t Logo2[288];
+RTC_DATA_ATTR uint8_t Logo1[SD_LOGO_BYTES];
+RTC_DATA_ATTR uint8_t Logo2[SD_LOGO_BYTES];
 RTC_DATA_ATTR bool Logo1_geladen = false;
 RTC_DATA_ATTR bool Logo2_geladen = false;
 

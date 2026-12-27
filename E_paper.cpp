@@ -17,6 +17,7 @@
 #else
 #include "Fonts/Logos_213.h"
 #endif
+static_assert(SD_LOGO_PX == LOGO_PX, "SD_LOGO_PX in E_paper.h must be equal to LOGO_PX in Fonts/Logos_*.h");
 
 using ui::num;
 
@@ -486,7 +487,7 @@ ui::Bitmap logo(const uint8_t* data, uint16_t w, uint16_t h) {
   return ui::bitmap(data, w, h, ui::Bitmap::Inverted | ui::Bitmap::Mirrored);
 }
 ui::Bitmap boardLogo(int choice) {
-  if (Logo1_geladen) return logo(Logo1, 48, 48);  // free logo from /Logo1.bin on the SD card (48x48)
+  if (Logo1_geladen) return logo(Logo1, LOGO_PX, LOGO_PX);  // free logo from /Logo1.bin on the SD card (size of the panel logos)
   switch (choice) {
     case 1: return logo(Starboard_logoS_zwart, LOGO_PX, LOGO_PX);
     case 2: return logo(Fanatic_logoS_zwart, LOGO_PX, LOGO_PX);
@@ -512,7 +513,7 @@ ui::Bitmap boardLogo(int choice) {
   }
 }
 ui::Bitmap sailLogo(int choice) {
-  if (Logo2_geladen) return logo(Logo2, 48, 48);  // free logo from /Logo2.bin on the SD card (48x48)
+  if (Logo2_geladen) return logo(Logo2, LOGO_PX, LOGO_PX);  // free logo from /Logo2.bin on the SD card (size of the panel logos)
   switch (choice) {
     case 1: return logo(GAsails_logoS_zwart, LOGO_PX, LOGO_PX);
     case 2: return logo(DuoTone_logoS_zwart, LOGO_PX, LOGO_PX);
