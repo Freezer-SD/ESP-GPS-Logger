@@ -1,3 +1,7 @@
+###Changes (update page, file names)
+* Update page (/update) : the chosen file name is checked against the screen. A name with 266 is for the 2.66" screen, a name without 266 is for the 2.13" screen.
+* Naming convention for .bin files : a V7 2.13" file holds all five display drivers (BN, B74, B73, B72, B1), so it has no display type in its name (e.g. Rtos7.2f213.bin). Which driver is used is set with `display` in config.txt or on the web page. A file with only one driver keeps its type in the name (e.g. Rtos6.2fBN.bin, Rtos7.2fB74.bin). A 2.66" file has 266 in the name (e.g. Rtos7.2f266.bin).
+* The large logo is served as /esp-gps-icon-180.png, the small one as /favicon.png and /favicon.ico.
 ###Changes SW 7.2f-ui2 / 6.2f-ui2
 * Crash rollback : after 3 crashes in a row (panic, watchdog, brownout) the logger switches back to the firmware in the other app slot, if that holds a valid image. A power off or a normal restart does not count, 30 s of normal running clears the counter.
 ###Changes SW 7.2f-ui1 / 6.2f-ui1
