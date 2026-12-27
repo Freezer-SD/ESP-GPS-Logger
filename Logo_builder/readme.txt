@@ -53,4 +53,5 @@ USE ON THE ESP-GPS
 ----------------
 Upload the Logo1.bin and Logo2.bin files to the SD card (in the root). 
 When switched off, logos will appear in the sleep-screen. 
-If nog Logo1.bin or Logo2.bin is found on the SD, the logos in the configuration are used.
+The logos are only shown when they are chosen in the configuration: Board_Logo = "SD card (Logo1.bin)" and/or Sail_Logo = "SD card (Logo2.bin)".
+If the file is not found on the SD, no logo is shown for that choice.

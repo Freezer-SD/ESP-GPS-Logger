@@ -487,8 +487,8 @@ ui::Bitmap logo(const uint8_t* data, uint16_t w, uint16_t h) {
   return ui::bitmap(data, w, h, ui::Bitmap::Inverted | ui::Bitmap::Mirrored);
 }
 ui::Bitmap boardLogo(int choice) {
-  if (Logo1_geladen) return logo(Logo1, LOGO_PX, LOGO_PX);  // free logo from /Logo1.bin on the SD card (size of the panel logos)
   switch (choice) {
+    case 21: return Logo1_geladen ? logo(Logo1, LOGO_PX, LOGO_PX) : ui::bitmap(nullptr, 1, 1);  // free logo from /Logo1.bin on the SD card (size of the panel logos)
     case 1: return logo(Starboard_logoS_zwart, LOGO_PX, LOGO_PX);
     case 2: return logo(Fanatic_logoS_zwart, LOGO_PX, LOGO_PX);
     case 3: return logo(JP_logoS_zwart, LOGO_PX, LOGO_PX);
@@ -513,8 +513,8 @@ ui::Bitmap boardLogo(int choice) {
   }
 }
 ui::Bitmap sailLogo(int choice) {
-  if (Logo2_geladen) return logo(Logo2, LOGO_PX, LOGO_PX);  // free logo from /Logo2.bin on the SD card (size of the panel logos)
   switch (choice) {
+    case 17: return Logo2_geladen ? logo(Logo2, LOGO_PX, LOGO_PX) : ui::bitmap(nullptr, 1, 1);  // free logo from /Logo2.bin on the SD card (size of the panel logos)
     case 1: return logo(GAsails_logoS_zwart, LOGO_PX, LOGO_PX);
     case 2: return logo(DuoTone_logoS_zwart, LOGO_PX, LOGO_PX);
     case 3: return logo(NP_logoS_zwart, LOGO_PX, LOGO_PX);
