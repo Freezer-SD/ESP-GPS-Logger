@@ -56,7 +56,7 @@ R"=====(<a href="/config">Configuration</a><a href="/firmware">Firmware</a><a hr
 <dialog id="tagd"><h4>Tag as posted</h4><p class="sub" id="tag-n"></p><div class="tr"><span><small class="pc pc-S"><b>S</b><i>S</i></small>SpeedSurf.app</span><button data-t="+S">Tag</button><button data-t="-S" class="button_del">Untag</button></div><div class="tr"><span><small class="pc pc-G">G</small>GPS-Speedsurfing</span><button data-t="+G">Tag</button><button data-t="-G" class="button_del">Untag</button></div><div class="tr"><span>Both</span><button data-t="+SG">Tag</button><button data-t="-SG" class="button_del">Untag</button></div><form method="dialog"><button class="button_off">Close</button></form></dialog>
 <dialog id="info"><h4 id="info-t"></h4><div id="info-x" style="margin-bottom:12px"></div><form method="dialog" style="text-align:right"><button>OK</button></form></dialog>
 )=====";
-const char app_css[] PROGMEM = R"=====(:root{color-scheme:light dark;--bg:#eef2f6;--card:#fff;--ink:#16212d;--muted:#66717e;--line:#dde3ea;--acc:#0a7cc2;--acc2:#0fa3a3;--bad:#c94848;--top:#fff;--top-ink:#16212d;--chip:#eef2f6;--wind:#0fa3a3;--r:14px}
+constexpr char app_css[] PROGMEM = R"=====(:root{color-scheme:light dark;--bg:#eef2f6;--card:#fff;--ink:#16212d;--muted:#66717e;--line:#dde3ea;--acc:#0a7cc2;--acc2:#0fa3a3;--bad:#c94848;--top:#fff;--top-ink:#16212d;--chip:#eef2f6;--wind:#0fa3a3;--r:14px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e141b;--card:#18212b;--ink:#e6edf3;--muted:#93a1b0;--line:#2a3643;--acc:#3aa7ef;--acc2:#33c2c2;--bad:#e06666;--top:linear-gradient(120deg,#0b2540,#11507c);--top-ink:#fff;--chip:#ffffff1f;--wind:#7fe0e0}}
 :root[data-theme=dark]{--bg:#0e141b;--card:#18212b;--ink:#e6edf3;--muted:#93a1b0;--line:#2a3643;--acc:#3aa7ef;--acc2:#33c2c2;--bad:#e06666;--top:linear-gradient(120deg,#0b2540,#11507c);--top-ink:#fff;--chip:#ffffff1f;--wind:#7fe0e0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -251,7 +251,7 @@ body.scrpg .scard{padding-left:10px;padding-right:10px}
 )====="
 #endif
 ;
-const char app_js[] PROGMEM = R"=====(var $=function(i){return document.getElementById(i)},P=location.pathname;
+constexpr char app_js[] PROGMEM = R"=====(var $=function(i){return document.getElementById(i)},P=location.pathname;
 // Day/night: automatic (follows the device), light or dark; remembered.
 var TI={auto:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2v14a7 7 0 0 1 0-14z',light:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 2.8l2.1 2.1-1.4 1.4-2.1-2.1zm13.4 13.4 2.1 2.1-1.4 1.4-2.1-2.1zM2.8 19.8l2.1-2.1 1.4 1.4-2.1 2.1zM16.2 6.3l2.1-2.1 1.4 1.4-2.1 2.1z',dark:'M14 2a10 10 0 1 0 8 15.9A8 8 0 0 1 14 2z'};
 function themeShow(){var t=document.documentElement.dataset.theme||'auto';$('theme-i').setAttribute('d',TI[t]);$('theme').title='Theme: '+(t=='auto'?'automatic (device)':t)+' - click to change'}

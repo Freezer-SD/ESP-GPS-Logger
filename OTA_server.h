@@ -6,14 +6,26 @@ https://github.com/italocjs/ESP32_OTA_APMODE/blob/main/Main.cpp
 #include <WebServer.h>
 #include <ESPmDNS.h>
 #include <Update.h>
-#include <LITTLEFS.h>
+#include "fs_select.h"
 #include "Definitions.h"
 #include "Display_select.h"
 #include "OTA_html.h"
+#include "web_gz.h"  // app.css / app.js gzip-compressed, see web/gzip_web.py
 #include "favicon.h"
 #include <Preferences.h>
 #include "esp_ota_ops.h"
 //#include "ESP_functions.h"
+
+// web_gz.h must match the text in OTA_html.h. Position-weighted sum, the same
+// as checksum() in web/gzip_web.py (split in halves to keep the recursion short).
+constexpr uint32_t webChecksum(const char* c, uint32_t lo, uint32_t hi) {
+  return hi - lo == 1 ? uint32_t(uint8_t(c[lo])) * (lo * 2654435761u + 1u)
+                      : webChecksum(c, lo, lo + (hi - lo) / 2) + webChecksum(c, lo + (hi - lo) / 2, hi);
+}
+#ifdef WEB_GZ
+static_assert(webChecksum(app_css, 0, sizeof(app_css) - 1) == APP_CSS_SUM, "app_css changed: run  python3 web/gzip_web.py");
+static_assert(webChecksum(app_js, 0, sizeof(app_js) - 1) == APP_JS_SUM, "app_js changed: run  python3 web/gzip_web.py");
+#endif
 bool downloading_file = false;
 const char* host = "esp32";
 extern char E_paper_version[16];
@@ -1334,7 +1346,9 @@ void OTA_setup(void) {
   // after a firmware update (ETag = build time; otherwise "304 Not Modified").
   static const char* kHeaders[] = {"If-None-Match"};
   server.collectHeaders(kHeaders, 1);
-  auto asset = [](const char* data, const char* type) {
+  // With WEB_GZ (the standard V6 and V7 builds) both are stored gzip-compressed
+  // and the browser unpacks them; len 0 = plain text.
+  auto asset = [](const char* data, size_t len, const char* type) {
     static const char kTag[] = "\"" __DATE__ " " __TIME__ "\"";
     server.sendHeader("ETag", kTag);
     server.sendHeader("Cache-Control", "no-cache");
@@ -1342,10 +1356,17 @@ void OTA_setup(void) {
       server.send(304, type, "");
       return;
     }
-    server.send_P(200, type, data);
+    if (len == 0) return server.send_P(200, type, data);
+    server.sendHeader("Content-Encoding", "gzip");
+    server.send_P(200, type, data, len);
   };
-  server.on("/app.css", HTTP_GET, [asset]() { asset(app_css, "text/css"); });
-  server.on("/app.js", HTTP_GET, [asset]() { asset(app_js, "application/javascript"); });
+#ifdef WEB_GZ
+  server.on("/app.css", HTTP_GET, [asset]() { asset((const char*)app_css_gz, sizeof(app_css_gz), "text/css"); });
+  server.on("/app.js", HTTP_GET, [asset]() { asset((const char*)app_js_gz, sizeof(app_js_gz), "application/javascript"); });
+#else
+  server.on("/app.css", HTTP_GET, [asset]() { asset(app_css, 0, "text/css"); });
+  server.on("/app.js", HTTP_GET, [asset]() { asset(app_js, 0, "application/javascript"); });
+#endif
   server.on("/favicon.ico", HTTP_GET, [icon]() { icon(kFavicon32, kFavicon32_len); });
   server.on("/favicon.png", HTTP_GET, [icon]() { icon(kFavicon32, kFavicon32_len); });
 #ifdef NO_ESP_GPS_ICON
