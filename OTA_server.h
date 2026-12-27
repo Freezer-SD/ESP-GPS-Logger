@@ -1187,7 +1187,7 @@ String serverIndex =
   "if(dp&&fp&&dp[1]!=fp[1])set('d','x','Is for '+fp[1],'Wrong display type: this logger has '+dp[1]+', the file is for '+fp[1]+'.');"
   "else if(ds&&fz&&ds[1]!=fz)set('d','x','Is for '+fz,'Wrong screen size: this logger has the '+ds[1]+' display, the file is for '+fz+(fs?'':' (the name has no 266)')+'.');"
   "else if(dp&&fp)set('d','v',fp[1]+' '+fz+' is correct');"
-  "else if(ds&&fs)set('d','v',fs[1]+' is correct');"
+  "else if(ds&&fs)set('d','v',fs[1]+(fp||fs[1]!='213'?'':' (all types)')+' is correct');"
   "else set('d','w','Display unknown','The display type could not be read from the file name.');"
   "var a=ver(DEV.fw),b=ver(n);"
   "if(a&&b){var c=cmp(b,a),nm=function(x){return x[0]+'.'+x[1]+x[2]};"
