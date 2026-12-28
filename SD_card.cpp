@@ -689,6 +689,9 @@ void testFileIO(fs::FS &fs, const char * path){
   if (r == FR_OK) {
     SD_MMC_read_speed=end;
     Serial.printf("%s read for %u ms\n", path, end);
+    // Write test only when test.txt is missing: rewriting 1 MB on every boot
+    // can damage the FAT when power is lost meanwhile (seen on an SD-NAND).
+    return;
   } else if (r != FR_NO_FILE) {
     // Overwriting would truncate the broken chain and trigger the assert as well.
     Serial.println("Write test skipped, SD file system needs repair");
